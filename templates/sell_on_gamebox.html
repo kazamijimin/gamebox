@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %} Sell on GameBox | GameBox {% endblock %}
+
+
+{% block content %}
+<style>
+    :root {
+        /* Colors */
+        --background-dark: #1e1b29; /* Dark purple/gray background */
+        --accent-pink: #ff0080; /* Bright neon pink */
+        --accent-cyan: #00d6d6; /* Neon cyan */
+        --text-light: #ffffff; /* Bright white text */
+        --text-muted: #b0a9c5; /* Muted text */
+        --button-hover: #3a334a; /* Button hover background */
+        --input-background: #2a2438; /* Input fields background */
+        --input-border: #6c567b; /* Input fields border */
+        --card-border: #5a4a6d; /* Card border color */
+        --highlight-color: #00e1e1; /* Cyan highlight color */
+        --price-green: #a4d007; /* Price color remains the same */
+        --button-blue: linear-gradient(to bottom, #a9a8a7, #686866); /* Lighter blue gradient */
+        --button-hover: linear-gradient(to bottom, #706f6f, #40403f); /* Inverted lighter blue gradient for hover effect */
+        --border-color: #6a5151; /* Steam-hover for borders */
+        
+        /* Gradients */
+        --steam-gradient-primary: linear-gradient(120deg, var(--background-dark) 10%, var(--card-border) 100%);
+        --steam-gradient-button: linear-gradient(135deg, var(--steam-button-bg) 0%, var(--steam-bg-dark) 100%);
+        --steam-gradient-button-hover: linear-gradient(135deg, var(--steam-button-bg) 0%, #7b6565 100%); /* Slightly lighter for hover effect */
+        --steam-gradient-line: linear-gradient(90deg, transparent, var(--steam-accent), transparent);
+        
+        /* Shadows */
+        --steam-shadow-large: 0 0 20px rgba(0, 0, 0, 0.3);
+        --steam-shadow-glow: 0 0 15px rgba(200, 169, 138, 0.3); /* Adjusted to match steam-accent */
+        --steam-text-shadow: 0 0 10px rgba(200, 169, 138, 0.3); /* Adjusted to match steam-accent */
+        
+        /* Spacing */
+        --spacing-xs: 8px;
+        --spacing-sm: 15px;
+        --spacing-md: 20px;
+        --spacing-lg: 30px;
+        --spacing-xl: 40px;
+        
+        /* Transitions */
+        --transition-speed: 0.3s;
+        --transition-timing: ease;
+        
+        /* Border Radius */
+        --border-radius-sm: 4px;
+        --border-radius-md: 8px;
+        
+        /* Container Sizes */
+        --container-max-width: 1000px;
+        --button-min-width: 250px;
+    }
+
+    .sell-on-gamebox {
+        max-width: var(--container-max-width);
+        margin: 35px auto;
+        padding: var(--spacing-lg);
+        background: var(--steam-gradient-primary);
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        border-radius: 1%;
+        border: 1px solid var(--card-border);
+    }
+
+    .sell-on-gamebox h1 {
+        color: var(--highlight-color);
+        font-size: 36px;
+        text-align: center;
+        margin-bottom: var(--spacing-xl);
+        text-shadow: var(--steam-text-shadow);
+        position: relative;
+        padding-bottom: var(--spacing-sm);
+    }
+
+    .sell-on-gamebox h1::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 3px;
+        background: var(--steam-gradient-line);
+    }
+
+    .links-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(var(--button-min-width), 1fr));
+        gap: var(--spacing-md);
+        padding: var(--spacing-md);
+        background-color: var(--input-background);
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+
+    }
+
+    .link-button {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--spacing-md);
+        background: linear-gradient(to bottom, #6c567b, #9476a8);
+        color: var(--text-light);
+        text-decoration: none;
+        border-radius: var(--border-radius-sm);
+        font-size: 18px;
+        transition: all var(--transition-speed) var(--transition-timing);
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        border-radius: 15px;
+        border: 1px solid var(--card-border);
+    }
+
+    .link-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(238, 2, 163, 0.1),
+            transparent
+        );
+        transition: 0.5s;
+    }
+
+    .link-button:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(to bottom, #4e3e58, #6d577b);
+        color: var(--text-light);
+        border-color: var(--accent-cyan);
+        box-shadow: var(--steam-shadow-glow);
+    }
+
+    .link-button:hover::before {
+        left: 100%;
+    }
+
+    .link-button:active {
+        transform: translateY(1px);
+    }
+
+    /* Steam particle effect */
+    .steam-particle {
+        position: absolute;
+        pointer-events: none;
+        z-index: 1000;
+        background: var(--steam-accent);
+        border-radius: 50%;
+    }
+
+    /* Steam-like loading animation */
+    @keyframes steamLoading {
+        0% { 
+            opacity: 0; 
+            transform: translateY(20px); 
+        }
+        100% { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+    }
+
+    .fade-in {
+        opacity: 0;
+        animation: steamLoading 0.5s var(--transition-timing) forwards;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        :root {
+            --spacing-lg: 20px;
+            --spacing-xl: 30px;
+            --button-min-width: 200px;
+        }
+
+        .sell-on-gamebox h1 {
+            font-size: 28px;
+        }
+
+        .link-button {
+            font-size: 16px;
+        }
+    }
+</style>
+<div class="sell-on-gamebox">
+    <h1 class="fade-in">Sell on GameBox</h1>
+    <div class="links-container">
+        {% if user.is_seller %}
+        <a href="/add_product" class="link-button fade-in" style="animation-delay: 0.1s">
+            Add Product
+        </a>
+        <a href="/your_products" class="link-button fade-in" style="animation-delay: 0.2s">
+            Your Products
+        </a>
+        <a href="/seller_dashboard" class="link-button fade-in" style="animation-delay: 0.3s">
+            Vendor Dashboard
+        </a>
+        
+        <a href="/vendor_dashproducts" class="link-button fade-in" style="animation-delay: 0.3s">
+            Recent orders
+        </a>
+        <a href="/create_flash_sale" class="link-button fade-in" style="animation-delay: 0.3s">
+            Create Flash Sale
+        </a>
+        <a href="/seller/reviews" class="link-button fade-in" style="animation-delay: 0.3s">
+            Seller Reviews
+        </a>
+        <a href="/vendor_earnings" class="link-button fade-in" style="animation-delay: 0.3s">
+            Seller Earnings
+        </a>
+        <a href="/bulk_upload" class="link-button fade-in" style="animation-delay: 0.3s">
+            CSV Uploads
+        </a>
+        
+        {% else %}
+        <a href="/seller-verification" class="link-button fade-in" style="animation-delay: 0.1s">
+            Seller Registration
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const buttons = document.querySelectorAll('.link-button');
+    const audioHover = new Audio("{{ url_for('static', filename='sounds/hover.mp3') }}");
+    audioHover.volume = 0.2;
+
+    // Steam particle system
+    class SteamParticle {
+        constructor(x, y, angle, velocity) {
+            this.element = document.createElement('div');
+            this.element.className = 'steam-particle';
+            this.element.style.width = '4px';
+            this.element.style.height = '4px';
+            this.element.style.left = `${x}px`;
+            this.element.style.top = `${y}px`;
+            document.body.appendChild(this.element);
+
+            this.angle = angle;
+            this.velocity = velocity;
+            this.lifetime = 1000;
+            this.startTime = Date.now();
+
+            this.animate();
+        }
+
+        animate() {
+            const elapsed = Date.now() - this.startTime;
+            const progress = elapsed / this.lifetime;
+
+            if (progress >= 1) {
+                this.element.remove();
+                return;
+            }
+
+            const dx = Math.cos(this.angle) * this.velocity * progress;
+            const dy = Math.sin(this.angle) * this.velocity * progress;
+            const opacity = 1 - progress;
+
+            this.element.style.transform = `translate(${dx * 50}px, ${dy * 50}px)`;
+            this.element.style.opacity = opacity;
+
+            requestAnimationFrame(() => this.animate());
+        }
+    }
+
+    buttons.forEach(button => {
+        button.addEventListener('mouseover', (e) => {
+            if (audioHover.paused) {
+                audioHover.play().catch(() => {});
+            } else {
+                audioHover.currentTime = 0;
+            }
+
+            // Create particles
+            const rect = button.getBoundingClientRect();
+            for (let i = 0; i < 5; i++) {
+                const x = rect.left + Math.random() * rect.width;
+                const y = rect.top + Math.random() * rect.height;
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 1 + Math.random() * 2;
+                
+                new SteamParticle(x, y, angle, velocity);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Invoice</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .invoice-container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ccc; }
+        .header, .footer { text-align: center; }
+        .details { margin-bottom: 20px; }
+        .items { width: 100%; border-collapse: collapse; }
+        .items th, .items td { border: 1px solid #ddd; padding: 8px; }
+        .items th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <div class="header">
+            <h1>Order Invoice</h1>
+            <p>Order ID: {{ order.id }}</p>
+        </div>
+        <div class="details">
+            <p><strong>Customer:</strong> {{ user.name }}</p>
+            <p><strong>Date:</strong> {{ order.date_created }}</p>
+        </div>
+        <table class="items">
+            <tr>
+                <th>Product Name</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total</th>
+            </tr>
+            {% for item in order.items %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.price }}</td>
+                <td>${{ item.total_price }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div class="footer">
+            <p><strong>Total Amount:</strong> ${{ order.total_amount }}</p>
+        </div>
+    </div>
+</body>
+</html>
+

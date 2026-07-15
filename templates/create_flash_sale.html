@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %} Create Flash Sale | GameBox {% endblock %}
+{% block content %}
+<style>
+    :root {
+        /* General Colors */
+        --background-dark: #1e1b29; /* Dark purple/gray background */
+        --accent-pink: #ff0080; /* Bright neon pink */
+        --accent-cyan: #00d6d6; /* Neon cyan */
+        --text-light: #ffffff; /* Bright white text */
+        --text-muted: #b0a9c5; /* Muted text */
+        --button-hover: #3a334a; /* Button hover background */
+        --input-background: #2a2438; /* Input fields background */
+        --input-border: #6c567b; /* Input fields border */
+        --card-border: #5a4a6d; /* Card border color */
+        --highlight-color: #00e1e1; /* Cyan highlight color */
+        --button-blue: linear-gradient(to bottom, #a9a8a7, #686866);
+        --button-hover: linear-gradient(to bottom, #706f6f, #40403f);
+        --border-color: #6a5151; /* Steam-hover for borders */
+    }
+
+    .dashboard-container {
+        display: flex;
+    }
+
+    .sidebar {
+        width: 250px;
+        background: var(--input-background);
+        padding: 20px;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-nav a {
+        display: block;
+        color: var(--text-light);
+        text-decoration: none;
+        margin-bottom: 10px;
+        padding: 10px;
+        border-radius: 3px;
+        transition: background 0.3s;
+    }
+
+    .sidebar-nav a:hover, .sidebar-nav a.active {
+        background: var(--button-hover);
+    }
+
+    .create-flash-sale-container {
+        flex-grow: 1;
+        max-width: 1000px; /* Updated max-width */
+        margin: 20px auto;
+        padding: 30px;
+        background: var(--background-dark);
+        color: var(--text-light);
+        border-radius: 3px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+
+    h2 {
+        color: var(--accent-cyan);
+        font-size: 24px;
+        margin-bottom: 25px;
+        font-family: "Motiva Sans", Arial, sans-serif;
+        border-bottom: 1px solid var(--input-border);
+        padding-bottom: 10px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        background: var(--input-background);
+        border: 1px solid var(--input-border);
+        color: var(--text-light);
+        border-radius: 3px;
+        transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--highlight-color);
+    }
+
+    .submit-button .btn-primary {
+        background: var(--button-blue);
+        color: var(--text-light);
+        padding: 12px 24px;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.2s;
+    }
+
+    .submit-button .btn-primary:hover {
+        background: var(--button-hover);
+    }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <nav class="sidebar-nav">
+            <a href="/add_product" class="nav-item fade-in" style="animation-delay: 0.1s">
+                <i class="fas fa-plus"></i>
+                <span>Add Product</span>
+            </a>
+            <a href="/your_products" class="nav-item fade-in" style="animation-delay: 0.2s">
+                <i class="fas fa-box"></i>
+                <span>Your Products</span>
+            </a>
+            <a href="/seller_dashboard" class="nav-item fade-in" style="animation-delay: 0.3s">
+                <i class="fas fa-chart-line"></i>
+                <span>Vendor Dashboard</span>
+            </a>
+            <a href="/vendor_dashproducts" class="nav-item fade-in" style="animation-delay: 0.4s">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Recent Orders</span>
+            </a>
+            <a href="/create_flash_sale" class="nav-item fade-in active" style="animation-delay: 0.5s">
+                <i class="fas fa-bolt"></i>
+                <span>Create Flash Sale</span>
+            </a>
+            <a href="/seller/reviews" class="nav-item fade-in" style="animation-delay: 0.6s">
+                <i class="fas fa-star"></i>
+                <span>Seller Reviews</span>
+            </a>
+            <a href="/vendor_earnings" class="nav-item fade-in" style="animation-delay: 0.7s">
+                <i class="fas fa-dollar-sign"></i>
+                <span>Seller Earnings</span>
+            </a>
+            <a href="/bulk_upload" class="nav-item fade-in" style="animation-delay: 0.8s">
+                <i class="fas fa-file-upload"></i>
+                <span>CSV Uploads</span>
+            </a>
+        </nav>
+    </aside>
+    <div class="create-flash-sale-container">
+        <h2>Create Flash Sale</h2>
+        <form action="{{ url_for('create_flash_sale') }}" method="POST">
+            <div class="form-group">
+                <label for="product_id">Product ID:</label>
+                <input type="text" id="product_id" name="product_id" required>
+            </div>
+
+            <div class="form-group">
+                <label for="sale_price">Sale Price:</label>
+                <input type="text" id="sale_price" name="sale_price" required>
+            </div>
+
+            <div class="form-group">
+                <label for="start_time">Start Time:</label>
+                <input type="datetime-local" id="start_time" name="start_time" required>
+            </div>
+
+            <div class="form-group">
+                <label for="end_time">End Time:</label>
+                <input type="datetime-local" id="end_time" name="end_time" required>
+            </div>
+
+            <div class="submit-button">
+                <input class="btn btn-primary" type="submit" value="Create Flash Sale">
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

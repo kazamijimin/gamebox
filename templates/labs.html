@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+
+{% block title %}Labs | GameBox{% endblock %}
+
+{% block content %}
+<div class="labs-container">
+    <!-- Header Section -->
+    <div class="labs-header">
+        <div class="labs-logo">
+            <h1>GameBox Labs</h1>
+            <p class="subtitle">Where we experiment with new features</p>
+        </div>
+        <div class="labs-intro">
+            <p>Welcome to GameBox Labs, where we're constantly experimenting with new ways to help you discover and enjoy games. Try our experiments and let us know what you think!</p>
+        </div>
+    </div>
+
+    <!-- Experiments Grid -->
+    <div class="experiments-grid">
+        <!-- Experiment Card 1 -->
+        <div class="experiment-card">
+            <div class="experiment-status">ACTIVE EXPERIMENT</div>
+            <div class="experiment-number">#1</div>
+            <h2>Interactive Recommender</h2>
+            <div class="experiment-image">
+                <img src="{{ asset_url('labs/recommender.jpg') }}" alt="Interactive Recommender">
+            </div>
+            <p class="experiment-description">
+                Discover games through an interactive neural network trained on your gaming history.
+            </p>
+            <div class="experiment-actions">
+                <button class="try-button">Try Now</button>
+                <button class="feedback-button">Give Feedback</button>
+            </div>
+        </div>
+
+        <!-- Experiment Card 2 -->
+        <div class="experiment-card">
+            <div class="experiment-status">BETA TEST</div>
+            <div class="experiment-number">#2</div>
+            <h2>Deep Game Analysis</h2>
+            <div class="experiment-image">
+                <img src="{{ asset_url('labs/deep-analysis.jpg') }}" alt="Deep Game Analysis">
+            </div>
+            <p class="experiment-description">
+                Advanced analytics and insights about your gaming preferences and patterns.
+            </p>
+            <div class="experiment-actions">
+                <button class="try-button">Join Beta</button>
+                <button class="feedback-button">Give Feedback</button>
+            </div>
+        </div>
+
+        <!-- Experiment Card 3 -->
+        <div class="experiment-card">
+            <div class="experiment-status status-new">NEW</div>
+            <div class="experiment-number">#3</div>
+            <h2>Social Gaming Hub</h2>
+            <div class="experiment-image">
+                <img src="{{ asset_url('labs/social-hub.jpg') }}" alt="Social Gaming Hub">
+            </div>
+            <p class="experiment-description">
+                Connect with friends through our new social features. Share achievements, create gaming events, and build your gaming community.
+            </p>
+            <div class="experiment-actions">
+                <button class="try-button">Preview</button>
+                <button class="feedback-button">Give Feedback</button>
+            </div>
+        </div>
+
+        <!-- Experiment Card 4 -->
+        <div class="experiment-card">
+            <div class="experiment-status status-popular">POPULAR</div>
+            <div class="experiment-number">#4</div>
+            <h2>Game Time Predictor</h2>
+            <div class="experiment-image">
+                <img src="{{ asset_url('labs/time-predictor.jpg') }}" alt="Game Time Predictor">
+            </div>
+            <p class="experiment-description">
+                AI-powered tool that estimates how long it will take you to complete a game based on your playing style.
+            </p>
+            <div class="experiment-actions">
+                <button class="try-button">Try Now</button>
+                <button class="feedback-button">Give Feedback</button>
+            </div>
+        </div>
+
+        <!-- Experiment Card 5 -->
+        <div class="experiment-card">
+            <div class="experiment-status status-coming-soon">COMING SOON</div>
+            <div class="experiment-number">#5</div>
+            <h2>Voice Commander</h2>
+            <div class="experiment-image">
+                <img src="{{ asset_url('labs/voice-commander.jpg') }}" alt="Voice Commander">
+            </div>
+            <p class="experiment-description">
+                Control your gaming experience with voice commands. Navigate menus, launch games, and interact with your library hands-free.
+            </p>
+            <div class="experiment-actions">
+                <button class="try-button notify-button">Notify Me</button>
+                <button class="feedback-button">Share Ideas</button>
+            </div>
+        </div>
+
+        <!-- Experiment Card 6 -->
+        <div class="experiment-card">
+            <div class="experiment-status status-experimental">EXPERIMENTAL</div>
+            <div class="experiment-number">#6</div>
+            <h2>Mood-Based Discovery</h2>
+            <div class="experiment-image">
+                <img src="{{ asset_url('labs/mood-discovery.jpg') }}" alt="Mood-Based Discovery">
+            </div>
+            <p class="experiment-description">
+                Find games that match your current mood using our emotion-recognition algorithm and curated playlists.
+            </p>
+            <div class="experiment-actions">
+                <button class="try-button">Try Beta</button>
+                <button class="feedback-button">Give Feedback</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Labs Section -->
+    <div class="about-labs">
+        <h2>About GameBox Labs</h2>
+        <p>GameBox Labs is our way of involving you in the development of new features. Your feedback helps us improve and decide which experiments become permanent features.</p>
+        <div class="participation-info">
+            <h3>How to Participate</h3>
+            <ul>
+                <li>Try out our experiments</li>
+                <li>Share your feedback</li>
+                <li>Help shape the future of GameBox</li>
+            </ul>
+        </div>
+    </div>
+</div>
+<style>
+    :root {
+        /* New Color Variables */
+        --background-dark: #1e1b29;
+        --accent-pink: #ff0080;
+        --accent-cyan: #00d6d6;
+        --text-light: #ffffff;
+        --text-muted: #b0a9c5;
+        --button-hover: #3a334a;
+        --input-background: #2a2438;
+        --input-border: #6c567b;
+        --card-border: #5a4a6d;
+        --highlight-color: #00e1e1;
+
+        /* Spacing */
+        --spacing-sm: 0.5rem;
+        --spacing-md: 1rem;
+        --spacing-lg: 1.5rem;
+        --spacing-xl: 2rem;
+        --spacing-xxl: 3rem;
+    }
+
+    .labs-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: var(--spacing-xl);
+        color: var(--text-light);
+    }
+
+    .labs-header {
+        text-align: center;
+        margin-bottom: var(--spacing-xxl);
+        padding: var(--spacing-xl);
+        background: linear-gradient(180deg, var(--background-dark) 0%, var(--input-background) 100%);
+        border-radius: 8px;
+    }
+
+    .labs-logo h1 {
+        font-size: 2.5rem;
+        color: var(--text-light);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .subtitle {
+        color: var(--accent-cyan);
+        font-size: 1.2rem;
+    }
+
+    .labs-intro {
+        max-width: 800px;
+        margin: var(--spacing-lg) auto;
+        line-height: 1.6;
+    }
+
+    .experiments-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--spacing-xl);
+        margin-bottom: var(--spacing-xxl);
+    }
+
+    .experiment-card {
+        background: var(--background-dark);
+        border-radius: 8px;
+        padding: var(--spacing-lg);
+        position: relative;
+        transition: transform 0.2s;
+        border: 1px solid var(--card-border);
+    }
+
+    .experiment-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .experiment-status {
+        position: absolute;
+        top: var(--spacing-md);
+        right: var(--spacing-md);
+        background: var(--accent-cyan);
+        color: var(--background-dark);
+        padding: calc(var(--spacing-sm) * 0.6) var(--spacing-md);
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    .experiment-number {
+        color: var(--accent-cyan);
+        font-size: 1.2rem;
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .experiment-image {
+        width: 100%;
+        height: 180px;
+        background: var(--card-border);
+        border-radius: 4px;
+        margin: var(--spacing-md) 0;
+        overflow: hidden;
+    }
+
+    .experiment-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .experiment-description {
+        margin: var(--spacing-md) 0;
+        line-height: 1.5;
+    }
+
+    .experiment-actions {
+        display: flex;
+        gap: var(--spacing-md);
+        margin-top: var(--spacing-lg);
+    }
+
+    .try-button, .feedback-button {
+        padding: var(--spacing-md) var(--spacing-lg);
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.2s;
+    }
+
+    .try-button {
+        background: var(--accent-cyan);
+        color: var(--background-dark);
+    }
+
+    .try-button:hover {
+        background: var(--highlight-color);
+    }
+
+    .feedback-button {
+        background: var(--button-hover);
+        color: var(--text-light);
+    }
+
+    .feedback-button:hover {
+        background: var(--input-border);
+    }
+
+    .about-labs {
+        background: var(--background-dark);
+        padding: var(--spacing-xl);
+        border-radius: 8px;
+        margin-top: var(--spacing-xxl);
+    }
+
+    .about-labs h2 {
+        color: var(--text-light);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .participation-info {
+        margin-top: var(--spacing-xl);
+    }
+
+    .participation-info h3 {
+        color: var(--accent-cyan);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .participation-info ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .participation-info li {
+        margin: var(--spacing-sm) 0;
+        padding-left: var(--spacing-lg);
+        position: relative;
+    }
+
+    .participation-info li:before {
+        content: "•";
+        color: var(--accent-cyan);
+        position: absolute;
+        left: 0;
+    }
+
+    @media (max-width: 768px) {
+        .labs-container {
+            padding: var(--spacing-md);
+        }
+
+        .experiments-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .experiment-card {
+            margin-bottom: var(--spacing-lg);
+        }
+    }
+    .status-new {
+        background: var(--highlight-color);
+    }
+
+    .status-popular {
+        background: var(--accent-pink);
+    }
+
+    .status-coming-soon {
+        background: var(--accent-cyan);
+    }
+
+    .status-experimental {
+        background: var(--accent-pink);
+    }
+
+    .notify-button {
+        background: var(--accent-cyan);
+        color: var(--background-dark);
+    }
+
+    .notify-button:hover {
+        opacity: 0.9;
+    }
+
+    /* Enhanced grid layout for more cards */
+    .experiments-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: var(--spacing-xl);
+        margin-bottom: var(--spacing-xxl);
+    }
+
+    @media (min-width: 1200px) {
+        .experiments-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+</style>
+{% endblock %}

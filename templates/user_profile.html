@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+{% block title %}{{ users.first_name }} | GameBox {% endblock %}
+
+
+
+
+{% block content %}
+<style>
+    :root {
+        /* Colors */
+        --steam-bg-dark: #FFFAE3; /* Steam-dark */
+        --steam-bg-darker: #5a4747; /* Steam-darker */
+        --steam-bg-light: rgb(90, 71, 71); /* Semi-transparent dark background */
+        --steam-text-primary: #f2e3d6; /* Steam-light */
+        --steam-text-secondary: #c8a98a; /* Steam-blue */
+        --steam-border: #6a5151; /* Steam-hover */
+        --steam-link: #c8a98a; /* Steam-blue for links */
+        --steam-hover: #7b6565; /* Medium brown for hover effects */
+        --steam-card-bg: rgba(0, 0, 0, 0.2); /* For card backgrounds */
+        --achievement-bg: #7b6565; /* For achievements background */
+    }
+
+    .pagination-controls {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.pagination-controls button {
+    background: linear-gradient(to bottom, #4b6b8f, #2a4764);
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    margin: 0 5px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease-in-out;
+    position: relative;
+    overflow: hidden;
+}
+
+.pagination-controls button:hover {
+    background: linear-gradient(to bottom, #5c7fb5, #355777);
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.pagination-controls button:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.pagination-controls button:disabled {
+    background: #2d3741;
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+    box-shadow: none;
+}
+
+.pagination-controls #currentPage {
+    color: #67c1f5;
+    font-size: 14px;
+    margin: 0 15px;
+    transition: opacity 0.3s ease;
+}
+
+.pagination-controls #currentPage.changing {
+    opacity: 0;
+}
+    .profile-container {
+        max-width: 1000px;
+        margin: 20px auto;
+        display: grid;
+        grid-template-columns: 300px 800px;
+        gap: 20px;
+        padding: 0 20px;
+    }
+
+    .profile-sidebar {
+        background: var(--steam-bg-light);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .profile-avatar {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-bottom: 1px solid var(--steam-border);
+    }
+
+    .profile-info {
+        padding: 20px;
+    }
+
+    .profile-name {
+        color: var(--steam-text-primary);
+        font-size: 24px;
+        margin: 0 0 10px 0;
+    }
+
+    .profile-bio {
+        color: var(--steam-text-secondary);
+        font-size: 14px;
+        margin-bottom: 20px;
+        line-height: 1.4;
+    }
+
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .stat-box {
+        background: var(--steam-card-bg);
+        padding: 10px;
+        border-radius: 3px;
+    }
+
+    .stat-number {
+        color: var(--steam-text-primary);
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: var(--steam-text-secondary);
+    }
+
+    .profile-main {
+        background: var(--steam-bg-light);
+        border-radius: 4px;
+        padding: 20px;
+    }
+
+    .section-title {
+        color: var(--steam-text-primary);
+        font-size: 18px;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--steam-border);
+    }
+
+    .game-showcase {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+    min-height: 400px; /* Maintain consistent height */
+}
+
+.game-card {
+    display: none; /* Hide by default */
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.game-card.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+    .game-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .game-image {
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+    }
+
+    .game-info {
+        padding: 10px;
+    }
+
+    .game-title {
+        color: var(--steam-text-primary);
+        font-size: 14px;
+        margin: 0;
+        text-decoration: none;
+    }
+
+
+    .achievements {
+        display: flex;
+        gap: 10px;
+        margin-top: 5px;
+    }
+
+    .achievement-icon {
+        width: 24px;
+        height: 24px;
+        background: var(--achievement-bg);
+        border-radius: 3px;
+    }
+
+    .user-details {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .user-details li {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--steam-border);
+    }
+
+    .user-details li:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        color: var(--steam-text-secondary);
+        font-size: 12px;
+        display: block;
+    }
+
+    .detail-value {
+        color: var(--steam-text-primary);
+        font-size: 14px;
+    }
+    .chat-button {
+    background: linear-gradient(to bottom, #47bfff, #1a44c2);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.chat-button:hover {
+    background: linear-gradient(to bottom, #66c0f4, #2a4764);
+    transform: translateY(-1px);
+}
+</style>
+<div class="profile-container">
+    <div class="profile-sidebar">
+        <img class="profile-avatar" src="{{ asset_url(users.image_path) }}" alt="{{ users.first_name }}'s profile">
+        
+        <div class="profile-info">
+            <h1 class="profile-name">{{ users.first_name }}</h1>
+            <p class="profile-bio">{{ users.bio }}</p>
+            
+            <div class="profile-stats">
+                <div class="stat-box">
+                    <div class="stat-number">{{ products|length }}</div>
+                    <div class="stat-label">Products</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">{{ users.level|default(1) }}</div>
+                    <div class="stat-label">Level</div>
+                </div>
+            </div>
+
+            <ul class="user-details">
+                <li>
+                    <span class="detail-label">Username</span>
+                    <span class="detail-value">{{ users.username }}</span>
+                </li>
+                <li>
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value">{{ users.email }}</span>
+                </li>
+                <li>
+                    <span class="detail-label">Location</span>
+                    <span class="detail-value">{{ users.address }}</span>
+                </li>
+                <li>
+                    <span class="detail-label">Member Since</span>
+                    <span class="detail-value">{{ users.date_joined }}</span>
+                </li>
+                <li>
+                {% if current_user.is_authenticated and current_user.id != users.id %}
+                <a href="{{ url_for('chat', user_id=users.id) }}" class="chat-button">
+                    <i class="fas fa-comment-dots"></i>
+                    Chat with {{ users.first_name }}
+                </a>
+                {% endif %}
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="profile-main">
+        <div class="showcase-section">
+            <h2 class="section-title">Products Showcase</h2>
+            <div class="game-showcase" id="paginatedGrid">
+               
+                {% for product in products %}
+                <div class="game-card" >
+                    <img class="game-image" src="{{ asset_url(product.product_picture) }}" alt="{{ product.product_name }}">
+                    <div class="game-info">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="game-title">
+                            {{ product.product_name }}
+                        </a>
+                        <div class="achievements">
+                            <span class="achievement-icon"></span>
+                            <span class="achievement-icon"></span>
+                            <span class="achievement-icon"></span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+ 
+            </div>
+            <div class="pagination-controls">
+                <button id="prevPage">Previous</button>
+                <span id="currentPage">Page 1</span>
+                <button id="nextPage">Next</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const itemsPerPage = 6;
+        const grid = document.getElementById('paginatedGrid');
+        const items = grid.getElementsByClassName('game-card');
+        const prevButton = document.getElementById('prevPage');
+        const nextButton = document.getElementById('nextPage');
+        const currentPageSpan = document.getElementById('currentPage');
+        
+        let currentPage = 1;
+        const totalPages = Math.ceil(items.length / itemsPerPage);
+    
+        function showPage(page) {
+            const start = (page - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+    
+            for (let i = 0; i < items.length; i++) {
+                items[i].classList.remove('active');
+                if (i >= start && i < end) {
+                    items[i].classList.add('active');
+                }
+            }
+            currentPageSpan.textContent = `Page ${page}`;
+            
+            // Update button states
+            prevButton.disabled = page === 1;
+            nextButton.disabled = page === totalPages;
+        }
+    
+        prevButton.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        });
+    
+        nextButton.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        });
+    
+        // Initialize first page
+        showPage(1);
+    });
+    </script>
+{% endblock %}

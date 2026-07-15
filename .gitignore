@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Local databases and SQL exports
+exports/
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+instance/*.sql
+*.db
+*.sqlite
+*.sqlite3
+
+# Node dependencies
+node_modules/
+
+# IDE/editor
+.idea/
+.vscode/
+
+# Generated/local files
+static/images/
+static/invoices/
+static/uploads/
+static/valid/
+*.log
+*.err
+
+# OS
+Thumbs.db
+.DS_Store

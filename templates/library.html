@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Your Library | GameBox{% endblock %}
+
+{% block content %}
+<style>
+.library-container {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    background: var(--steam-bg);
+    min-height: calc(100vh - 60px);
+}
+
+.library-sidebar {
+    width: 280px;
+    background: var(--steam-bg-dark);
+    border-radius: 4px;
+    padding: 15px;
+    position: sticky;
+    top: 80px;
+    height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+
+.library-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.library-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.library-sidebar::-webkit-scrollbar-thumb {
+    background: #316282;
+    border-radius: 3px;
+}
+
+.library-title {
+    color: var(--steam-text);
+    font-size: 18px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #316282;
+}
+
+.library-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 3px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    margin-bottom: 10px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.library-item:hover {
+    background: rgba(49, 98, 130, 0.2);
+    transform: translateX(3px);
+}
+
+.library-item img {
+    width: 100px;
+    height: 45px;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+.library-item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.library-item-name {
+    color: var(--steam-text);
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.library-item-date {
+    color: #8f98a0;
+    font-size: 11px;
+}
+
+.library-main {
+    flex: 1;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+.empty-library {
+    text-align: center;
+    color: var(--steam-text);
+    padding: 40px;
+}
+
+.empty-library i {
+    font-size: 48px;
+    color: #316282;
+    margin-bottom: 20px;
+}
+
+.library-card {
+    background: linear-gradient(135deg, var(--steam-card) 0%, var(--steam-bg) 100%);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: transform 0.2s;
+    margin-bottom: 20px;
+}
+
+.library-card:hover {
+    transform: translateY(-3px);
+}
+
+.library-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.library-card-info {
+    padding: 15px;
+}
+
+.game-status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 2px;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.status-ready {
+    background: #4c6b22;
+    color: #a4d007;
+}
+
+@media (max-width: 768px) {
+    .library-container {
+        flex-direction: column;
+    }
+
+    .library-sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+    }
+}
+</style>
+
+<div class="library-container">
+    <!-- Sidebar with delivered games -->
+    <aside class="library-sidebar">
+        <h2 class="library-title">Your Games</h2>
+        {% if library_items %}
+            {% for item in library_items %}
+            <a href="#game-{{ item.id }}" class="library-item">
+                <img src="{{ asset_url(item.product_picture) }}" 
+                     alt="{{ item.product_name }}">
+                <div class="library-item-info">
+                    <div class="library-item-name">{{ item.product_name }}</div>
+                    <div class="library-item-date">Added {{ item.order.strftime('%B %d, %Y') if item.delivery_date else 'Recently' }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="empty-library">
+                <i class="fas fa-gamepad"></i>
+                <p>No games in your library yet</p>
+                <p>Purchase and play games to see them here</p>
+            </div>
+        {% endif %}
+    </aside>
+
+    <!-- Main content area -->
+    <main class="library-main">
+        <div class="library-content">
+            {% if library_items %}
+                {% for item in library_items %}
+                <div class="library-card" id="game-{{ item.id }}">
+                    <img src="{{ asset_url(item.product_picture) }}" 
+                         alt="{{ item.product_name }}">
+                    <div class="library-card-info">
+                        <h3 class="library-item-name">{{ item.product_name }}</h3>
+                        <span class="game-status status-ready">Ready to Play</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </main>
+</div>
+{% endblock %}

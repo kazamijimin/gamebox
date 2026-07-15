@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist | GameBox{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --background-dark: #1e1b29;
+        --background-card: #2d1f1f;
+        --text-primary: #ffffff;
+        --text-secondary: #9ca3af;
+        --accent-red: #ff0080;
+        --accent-green: #00d6d6;
+        --border-color: #3d3d3d;
+    }
+
+    body {
+        background-color: var(--background-dark);
+        color: var(--text-primary);
+        margin: 0;
+        padding: 0;
+    }
+
+    h2 {
+        text-align: center;
+        font-size: 32px;
+        color: var(--accent-green);
+        margin: 30px 0;
+        font-weight: 300;
+    }
+
+    .wishlist-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .wishlist-item {
+        display: flex;
+        background: linear-gradient(to right, var(--background-card), var(--background-dark));
+        border: 1px solid var(--border-color);
+        border-radius: 3px;
+        margin-bottom: 15px;
+        padding: 15px;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .wishlist-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        background: linear-gradient(to right, var(--accent-red), var(--background-dark));
+    }
+
+    .wishlist-image img {
+        width: 292px;
+        height: 136px;
+        object-fit: cover;
+        border-radius: 2px;
+        margin-right: 20px;
+    }
+
+    .wishlist-info {
+        flex-grow: 1;
+        padding: 0 15px;
+    }
+
+    .wishlist-title {
+        font-size: 20px;
+        font-weight: normal;
+        color: var(--accent-green);
+        margin: 0 0 10px;
+    }
+
+    .wishlist-details {
+        font-size: 13px;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        opacity: 0.8;
+    }
+
+    .wishlist-actions {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 10px;
+        min-width: 140px;
+    }
+
+    .wishlist-price {
+        font-size: 18px;
+        color: var(--accent-green);
+        margin: 0;
+    }
+
+    .btn-add-to-cart {
+        padding: 8px 15px;
+        background: linear-gradient(to bottom, #a9a8a7, #686866);
+        color: #ffffff;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        width: 100%;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    .btn-add-to-cart:hover {
+        background: linear-gradient(to bottom, #706f6f, #40403f);
+    }
+
+    .btn-remove {
+        padding: 8px 15px;
+        background: linear-gradient(to bottom, #c83737 5%, #982b2b 95%);
+        color: white;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        width: 100%;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    .btn-remove:hover {
+        background: linear-gradient(to bottom, #982b2b 5%, #c83737 95%);
+    }
+
+    @media (max-width: 768px) {
+        .wishlist-container {
+            padding: 10px;
+        }
+
+        .wishlist-item {
+            flex-direction: column;
+        }
+
+        .wishlist-image img {
+            width: 100%;
+            height: auto;
+            margin-right: 0;
+            margin-bottom: 15px;
+        }
+
+        .wishlist-info {
+            padding: 0;
+            margin-bottom: 15px;
+        }
+
+        .wishlist-actions {
+            flex-direction: row;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .btn-add-to-cart,
+        .btn-remove {
+            width: 48%;
+        }
+    }
+</style>
+
+<h2>My Wishlist</h2>
+<div class="wishlist-container">
+    {% for item in wishlist_items %}
+    <div class="wishlist-item">
+        <div class="wishlist-image">
+            <img src="{{ asset_url(item.product_picture) }}" 
+                 alt="{{ item.product_name }}">
+        </div>
+        <div class="wishlist-info">
+            <h3 class="wishlist-title">{{ item.product_name }}</h3>
+            <p class="wishlist-details">Release Date: {{ item.release_date or 'TBA' }}</p>
+            <p class="wishlist-details">Overall Reviews: {{ item.reviews }}</p>
+        </div>
+        <div class="wishlist-actions">
+            <p class="wishlist-price">${{ item.current_price }}</p>
+            <form action="{{ url_for('add_to_cart', product_id=item.product_id) }}" 
+                  method="POST" style="display:inline; width: 100%;">
+                <button type="submit" class="btn-add-to-cart">Add to Cart</button>
+            </form>
+            <form action="{{ url_for('remove_wishlist', product_id=item.product_id) }}" 
+                  method="POST" style="display:inline; width: 100%;">
+                <button type="submit" class="btn-remove">Remove</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

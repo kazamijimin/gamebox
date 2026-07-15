@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}Order History | GameBox{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --background-dark: #1e1b29;
+        --background-card: #2a2438;
+        --text-primary: #ffffff;
+        --text-secondary: #9ca3af;
+        --accent-red: linear-gradient(to bottom, #a9a8a7, #686866);
+        --accent-green: linear-gradient(to bottom, #a9a8a7, #686866);;
+        --border-color: #3d3d3d;
+    }
+
+    .orders-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        background: var(--background-dark);
+        min-height: 100vh;
+    }
+
+    h1 {
+        color: #00d6d6;
+        font-size: 32px;
+        margin-bottom: 30px;
+        font-weight: 300;
+    }
+
+    .order-card {
+        background: var(--background-card);
+        border-radius: 3px;
+        margin-bottom: 20px;
+        transition: transform 0.2s ease;
+        cursor: pointer;
+        overflow: hidden;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    .order-card:hover {
+        transform: translateY(-2px);
+        background: #4a4063;
+    }
+
+    .order-header {
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .order-date {
+        color: #66c0f4;
+        font-size: 14px;
+    }
+
+    .order-id {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    .order-content {
+        padding: 20px;
+        display: flex;
+        gap: 20px;
+    }
+
+    .game-img {
+        width: 120px;
+        height: 160px;
+        background: #000;
+        border-radius: 3px;
+        object-fit: cover;
+    }
+
+    .order-details {
+        flex-grow: 1;
+    }
+
+    .product-name {
+        font-size: 16px;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+    }
+
+    .order-meta {
+        display: flex;
+        gap: 20px;
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+
+    .order-price {
+        font-size: 15px;
+        color: #a4d007;
+        margin-top: 10px;
+    }
+
+    .order-status {
+        padding: 4px 8px;
+        border-radius: 3px;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+
+    .status-delivered {
+        background: #5c7e10;
+        color: var(--text-primary);
+    }
+
+    .status-pending {
+        background: #c27d0e;
+        color: var(--text-primary);
+    }
+
+    .status-confirmed {
+        background: #2e9ad0;
+        color: var(--text-primary);
+    }
+
+    .status-cancelled {
+        background: #c23c2a;
+        color: var(--text-primary);
+    }
+
+    .view-details {
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 13px;
+        padding: 8px 12px;
+        border-radius: 2px;
+        transition: background 0.2s ease;
+        display: flex;
+        align-items: center;
+        height: fit-content;
+    }
+
+    .view-details:hover {
+        background: linear-gradient(to bottom, #a9a8a7, #686866);;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--background-card);
+        border-radius: 3px;
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        font-size: 16px;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .order-content {
+            flex-direction: column;
+        }
+
+        .game-img {
+            width: 100%;
+            height: 150px;
+        }
+
+        .order-meta {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .view-details {
+            align-self: flex-start;
+            margin-top: 15px;
+        }
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .filter-button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        background: var(--background-card);
+        color: var(--text-primary);
+        transition: background 0.2s ease;
+    }
+
+    .filter-button.active {
+        background: var(--accent-red);
+    }
+
+    .filter-button:hover {
+        background: var(--accent-green);
+    }
+/* Basic modal styling */
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+.modal-content {
+    background-color: #1e1e1e;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 8px;
+    width: 400px;
+    color: white;
+    text-align: center;
+}
+textarea {
+    width: 100%;
+    margin: 15px 0;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    resize: none;
+}
+.btn-confirm {
+    background-color: #ff4d4d;
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+/* Basic modal styling */
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+.modal-content {
+    background-color: #1e1e1e;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 8px;
+    width: 400px;
+    color: white;
+    text-align: center;
+}
+textarea {
+    width: 100%;
+    margin: 15px 0;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    resize: none;
+}
+.btn-confirm {
+    background-color: #ff4d4d;
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.cancel-order-button {
+        background: linear-gradient(to bottom, #a9a8a7, #686866); /* Red background */
+        color: white; /* White text */
+        padding: 10px 20px; /* Padding */
+        border: none; /* Remove border */
+        border-radius: 5px; /* Rounded corners */
+        cursor: pointer; /* Pointer cursor on hover */
+        font-size: 14px; /* Font size */
+        transition: background-color 0.3s ease; /* Smooth transition */
+    }
+
+    .cancel-order-button:hover {
+        background: linear-gradient(to bottom, #807f7f, #535351); /* Darker red on hover */
+    }
+
+    .cancel-order-button:disabled {
+        background: linear-gradient(to bottom, #a9a8a7, #686866); /* Grey background when disabled */
+        cursor: not-allowed; /* Not-allowed cursor when disabled */
+    }
+</style>
+<div class="orders-container">
+    <h1>Your Order History</h1>
+    <div class="filter-buttons">
+        <button class="filter-button active" data-status="all">All</button>
+        <button class="filter-button" data-status="pending">To Pay</button>
+        <button class="filter-button" data-status="shipped">To Shipped</button>
+        <button class="filter-button" data-status="delivered">Completed</button>
+        <button class="filter-button" data-status="cancelled">Cancelled</button>
+    </div>
+    <div id="orders-list">
+        {% if orders %}
+            {% for order in orders %}
+                <div class="order-card" data-status="{{ order.status or 'pending' }}">
+                    <div class="order-header">
+                        <div class="order-date">{{ order.date }}</div>
+                        <div class="order-id">{{ order.id }}</div>
+                    </div>
+                    <div class="order-content">
+                        <img src="{{ asset_url(order.product_picture) }}" alt="{{ order.product_name }}" class="game-img">
+                        <div class="order-details">
+                            <div class="product-name">{{ order.product_name }}</div>
+                            <div class="order-meta">
+                                <span>Quantity: {{ order.quantity }}</span>
+                                <span class="order-status status-{{ order.status or 'pending' }}">{{ order.status or 'pending' }}</span>
+                            </div>
+                            <div class="order-price">${{ order.price }}</div>
+                        </div>
+                        {% if order.status != 'cancelled' and order.status != 'delivered' %}
+                        <button class="cancel-order-button" data-order-id="{{ order.id }}">Cancel Order</button>
+                        {% endif %}
+                        <a href="{{ url_for('order_details', order_id=order.id) }}" class="view-details">View Details</a>
+ 
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p>You have no orders in your history.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+<div id="cancelModal" class="modal">
+    <div class="modal-content">
+        <span class="close-button">&times;</span>
+        <h2>Cancel Order</h2>
+        <p>Please provide a reason for cancelling this order.</p>
+        <textarea id="cancelReason" rows="4" placeholder="Enter your reason here..."></textarea>
+        <button id="confirmCancel" class="btn-confirm">Confirm</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Format dates
+        const dates = document.querySelectorAll('.order-date');
+        dates.forEach(dateElement => {
+            const rawDate = dateElement.textContent;
+            try {
+                const formattedDate = moment(rawDate).format('MMMM D, YYYY');
+                dateElement.textContent = formattedDate;
+            } catch (e) {
+                console.log('Date formatting error:', e);
+            }
+        });
+
+        // Format prices
+        const prices = document.querySelectorAll('.order-price');
+        prices.forEach(priceElement => {
+            const rawPrice = priceElement.textContent.replace('$', '');
+            try {
+                const formattedPrice = new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD'
+                }).format(rawPrice);
+                priceElement.textContent = formattedPrice;
+            } catch (e) {
+                console.log('Price formatting error:', e);
+            }
+        });
+
+        // Filter orders by status
+        const filterButtons = document.querySelectorAll('.filter-button');
+        const orderCards = document.querySelectorAll('.order-card');
+
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                // Add active class to the clicked button
+                button.classList.add('active');
+
+                const status = button.getAttribute('data-status');
+                orderCards.forEach(card => {
+                    if (status === 'all' || card.getAttribute('data-status') === status) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    });
+</script>
+<script>
+let selectedOrderId = null;
+
+// Open the modal when cancel button is clicked
+document.querySelectorAll('.cancel-order-button').forEach(button => {
+    button.addEventListener('click', () => {
+        selectedOrderId = button.dataset.orderId;
+        document.getElementById('cancelModal').style.display = 'block';
+    });
+});
+
+// Close the modal
+document.querySelector('.close-button').addEventListener('click', () => {
+    document.getElementById('cancelModal').style.display = 'none';
+    document.getElementById('cancelReason').value = ''; // Clear textarea
+});
+
+// Handle confirm cancel
+document.getElementById('confirmCancel').addEventListener('click', () => {
+    const reason = document.getElementById('cancelReason').value.trim();
+    if (!reason) {
+        alert('Please provide a reason for canceling the order.');
+        return;
+    }
+
+    fetch(`/cancel_order/${selectedOrderId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Order cancelled successfully.');
+            location.reload();
+        } else {
+            alert('Failed to cancel the order.');
+        }
+    })
+    .catch(error => alert('An error occurred while cancelling the order.'));
+});
+
+// Close the modal when clicking outside of it
+window.onclick = function(event) {
+    const modal = document.getElementById('cancelModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+        document.getElementById('cancelReason').value = ''; // Clear textarea
+    }
+};
+
+</script>
+{% endblock %}

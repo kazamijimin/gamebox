@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %} Verify OTP {% endblock %}
+{% block content %}
+<style>
+    :root {
+        --primary-color: #7C3AED;
+        --secondary-color: #A78BFA;
+        --background-color: #F5F3FF;
+        --text-color: #1F2937;
+        --error-color: #EF4444;
+        --success-color: #10B981;
+    }
+
+    .otp-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 50px auto;
+        max-width: 450px;
+        padding: 2.5rem;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(124, 58, 237, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .otp-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .otp-header h2 {
+        color: var(--text-color);
+        font-size: 1.875rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .otp-header p {
+        color: #6B7280;
+        font-size: 0.975rem;
+    }
+
+    .otp-input-group {
+        display: flex;
+        gap: 0.75rem;
+        margin: 2rem 0;
+    }
+
+    .otp-input {
+        width: 45px;
+        height: 45px;
+        font-size: 1.25rem;
+        font-weight: 600;
+        text-align: center;
+        color: var(--text-color);
+        background-color: var(--background-color);
+        border: 2px solid transparent;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .otp-input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+        outline: none;
+    }
+
+    .otp-input:hover {
+        background-color: #EDE9FE;
+    }
+
+    .verify-button {
+        width: 100%;
+        padding: 0.875rem;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+
+    .verify-button:hover {
+        background-color: #6D28D9;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    }
+
+    .resend-button {
+        background: none;
+        border: none;
+        color: var(--primary-color);
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-top: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+    }
+
+    .resend-button:hover {
+        background-color: var(--background-color);
+        color: #6D28D9;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    .error {
+        animation: shake 0.5s ease-in-out;
+        border-color: var(--error-color) !important;
+    }
+</style>
+
+<div class="otp-container">
+    <div class="otp-header">
+        <h2>Verify Your Email</h2>
+        <p>Enter the 6-digit code sent to <br><strong>{{ email }}</strong></p>
+    </div>
+    
+    <form method="POST" id="otpForm">
+        <div class="otp-input-group">
+            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+        </div>
+        <button type="submit" class="verify-button">Verify Email</button>
+    </form>
+    
+    <form method="POST" action="{{ url_for('resend_otp', email=email) }}">
+        <button type="submit" class="resend-button">Didn't receive the code? Resend</button>
+    </form>
+</div>
+
+<script>
+    const inputs = document.querySelectorAll('.otp-input');
+    const form = document.getElementById('otpForm');
+
+    inputs.forEach((input, index) => {
+        // Handle input
+        input.addEventListener('input', (e) => {
+            if (e.target.value.length === 1) {
+                if (index < inputs.length - 1) inputs[index + 1].focus();
+            }
+        });
+
+        // Handle backspace
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                inputs[index - 1].focus();
+            }
+        });
+
+        // Handle paste
+        input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pastedData = e.clipboardData.getData('text').slice(0, inputs.length - index);
+            pastedData.split('').forEach((char, i) => {
+                if (index + i < inputs.length) {
+                    inputs[index + i].value = char;
+                    if (index + i < inputs.length - 1) inputs[index + i + 1].focus();
+                }
+            });
+        });
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const otp = Array.from(inputs).map(input => input.value).join('');
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'otp';
+        hiddenInput.value = otp;
+        form.appendChild(hiddenInput);
+        form.submit();
+    });
+</script>
+{% endblock %}

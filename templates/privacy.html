@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %} Privacy Policy {% endblock %}
+{% block content %}
+    <style>
+        :root {
+            --primary-bg: #1e1e2f;
+            --secondary-bg: #2d2d3c;
+            --border-color: #3a3a4e;
+            --text-color: #d6d6e0;
+            --highlight-color: #20c997;
+            --link-color: #2065d1;
+            --link-hover-color: #1a50a8;
+        }
+
+        body {
+            font-family: "Arial", sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        .policy-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #1e1b29;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .policy-container h1, .policy-container h2 {
+            color: #00d6d6;
+            margin-bottom: 15px;
+        }
+
+        .policy-container p, .policy-container ul {
+            line-height: 1.6;
+        }
+
+        .policy-container ul {
+            padding-left: 20px;
+        }
+
+        .policy-container ul li {
+            margin-bottom: 10px;
+        }
+
+        .policy-container a {
+            color: var(--link-color);
+            text-decoration: none;
+        }
+
+        .policy-container a:hover {
+            color: var(--link-hover-color);
+            text-decoration: underline;
+        }
+    </style>
+
+    <div class="policy-container">
+        <h1>Privacy Policy</h1>
+
+        <p>This Privacy Policy explains how [Your Company Name] ("we", "our", "us") collects, uses, and protects your information when you use our service. By accessing or using our service, you agree to this Privacy Policy.</p>
+
+        <h2>Information We Collect</h2>
+        <p><strong>Personal Information:</strong> We may collect personal information such as your name, email address, and mailing address when you register or interact with our service.</p>
+        <p><strong>Usage Data:</strong> We automatically collect information about your device and usage patterns, including your IP address, browser type, and the pages you visit.</p>
+        <p><strong>Cookies and Tracking Technologies:</strong> Our service uses cookies to enhance user experience. You can choose to accept or decline cookies.</p>
+
+        <h2>How We Use Your Information</h2>
+        <p>We use the collected information for the following purposes:</p>
+        <ul>
+            <li>To provide and maintain our service</li>
+            <li>To notify you about changes to our service</li>
+            <li>To allow you to participate in interactive features</li>
+            <li>To provide customer support</li>
+            <li>To gather analysis or valuable information to improve our service</li>
+        </ul>
+
+        <h2>Data Sharing and Disclosure</h2>
+        <p>We do not sell or rent your personal information to third parties. We may share your information with:</p>
+        <ul>
+            <li>Service providers who assist us in operating our service</li>
+            <li>Law enforcement agencies if required by law</li>
+        </ul>
+
+        <h2>Data Security</h2>
+        <p>We take reasonable measures to protect your personal information from unauthorized access, use, or disclosure. However, please remember that no method of transmission over the internet is 100% secure.</p>
+
+        <h2>User Rights</h2>
+        <p>You have the right to:</p>
+        <ul>
+            <li>Access your personal information</li>
+            <li>Request correction of your personal information</li>
+            <li>Request deletion of your personal information</li>
+        </ul>
+        <p>To exercise these rights, please contact us using the information below.</p>
+
+        <h2>Children's Privacy</h2>
+        <p>Our service is not intended for children under the age of 13. We do not knowingly collect personal information from children under 13. If we become aware that we have collected such information, we will take steps to delete it.</p>
+
+        <h2>Changes to This Privacy Policy</h2>
+        <p>We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page. You are advised to review this Privacy Policy periodically for any changes.</p>
+
+        <h2>Contact Us</h2>
+        <p>If you have any questions or concerns about this Privacy Policy, please contact us at:</p>
+        <ul>
+            <li>Email: <a href="mailto:noreplyegamebox@gmail.com
+                ">noreplyegamebox@gmail.com
+            </a></li>
+            <li>Address: [Your Company Address]</li>
+        </ul>
+    </div>
+{% endblock %}

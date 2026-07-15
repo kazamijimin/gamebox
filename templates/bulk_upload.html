@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+:root {
+    --background-dark: #1e1b29; /* Dark purple/gray background */
+    --accent-pink: #ff0080; /* Bright neon pink */
+    --accent-cyan: #00d6d6; /* Neon cyan */
+    --text-light: #ffffff; /* Bright white text */
+    --text-muted: #b0a9c5; /* Muted text */
+    --button-hover: #3a334a; /* Button hover background */
+    --input-background: #2a2438; /* Input fields background */
+    --input-border: #6c567b; /* Input fields border */
+    --card-border: #5a4a6d; /* Card border color */
+    --highlight-color: #00e1e1; /* Cyan highlight color */
+    --button-blue: linear-gradient(to bottom, #a9a8a7, #686866);
+    --button-hover: linear-gradient(to bottom, #706f6f, #40403f);
+    --border-color: #6a5151; /* Steam-hover for borders */
+}
+
+.upload-container {
+    background: var(--background-dark);
+    color: var(--text-light);
+    padding: 2rem;
+    border-radius: 4px;
+    max-width: 1000px; /* Updated max-width */
+    margin: 2rem auto;
+}
+
+.steam-card {
+    background: var(--input-background);
+    border-radius: 3px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(102, 192, 244, 0.2);
+}
+
+.steam-title {
+    color: var(--accent-cyan);
+    font-size: 24px;
+    margin-bottom: 1.5rem;
+}
+
+.instructions {
+    list-style: none;
+    padding: 0;
+}
+
+.instructions li {
+    margin: 10px 0;
+    padding-left: 24px;
+    position: relative;
+}
+
+.instructions li:before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--accent-cyan);
+}
+
+.steam-btn {
+    background: var(--button-blue);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.steam-btn:hover {
+    background: var(--button-hover);
+    transform: translateY(-1px);
+}
+
+.drag-zone {
+    border: 2px dashed rgba(102, 192, 244, 0.3);
+    border-radius: 4px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    margin: 1.5rem 0;
+}
+
+.drag-zone.dragover {
+    border-color: var(--accent-cyan);
+    background: rgba(102, 192, 244, 0.1);
+}
+
+.drag-zone-icon {
+    font-size: 48px;
+    color: var(--accent-cyan);
+    margin-bottom: 1rem;
+}
+
+.file-input {
+    display: none;
+}
+
+.progress-bar {
+    height: 4px;
+    width: 100%;
+    background: var(--input-background);
+    margin-top: 1rem;
+    display: none;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: var(--highlight-color);
+    transition: width 0.3s ease;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: var(--input-background);
+    padding: 2rem 0;
+    border-right: 1px solid var(--border-color);
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0 1rem;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: var(--text-light);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-radius: 3px;
+    font-size: 0.9rem;
+}
+
+.nav-item:hover {
+    background: var(--button-hover);
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.nav-item.active {
+    background: var(--button-blue);
+    color: var(--text-light);
+}
+
+.nav-item i {
+    margin-right: 0.75rem;
+    width: 20px;
+    text-align: center;
+}
+
+.nav-item span {
+    opacity: 0.9;
+}
+
+.fade-in {
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.steam-dashboard {
+    flex: 1;
+    color: var(--text-light);
+    padding: 2rem;
+}
+
+/* Mobile responsive styles */
+@media screen and (max-width: 768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 1rem 0;
+        border-right: none;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.5rem;
+    }
+
+    .nav-item {
+        flex: 0 1 auto;
+        min-width: 140px;
+        padding: 0.5rem;
+        font-size: 0.8rem;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .nav-item:hover {
+        transform: none;
+    }
+
+    .nav-item i {
+        margin-right: 0.3rem;
+    }
+
+    .steam-dashboard {
+        padding: 1rem;
+    }
+
+    .upload-container {
+        margin: 1rem auto;
+        padding: 1rem;
+    }
+
+    .steam-card {
+        padding: 1rem;
+    }
+
+    .steam-title {
+        font-size: 20px;
+    }
+
+    .steam-btn {
+        width: 100%;
+        text-align: center;
+        margin: 0.5rem 0;
+    }
+
+    .drag-zone {
+        padding: 1rem;
+    }
+
+    .drag-zone-icon {
+        font-size: 32px;
+    }
+}
+
+/* Additional adjustments for very small screens */
+@media screen and (max-width: 480px) {
+    .nav-item {
+        min-width: 120px;
+        font-size: 0.75rem;
+    }
+
+    .instructions li {
+        font-size: 0.9rem;
+    }
+}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <nav class="sidebar-nav">
+            <a href="/add_product" class="nav-item fade-in" style="animation-delay: 0.1s">
+                <i class="fas fa-plus"></i>
+                <span>Add Product</span>
+            </a>
+            <a href="/your_products" class="nav-item fade-in" style="animation-delay: 0.2s">
+                <i class="fas fa-box"></i>
+                <span>Your Products</span>
+            </a>
+            <a href="/seller_dashboard" class="nav-item fade-in" style="animation-delay: 0.3s">
+                <i class="fas fa-chart-line"></i>
+                <span>Seller Dashboard</span>
+            </a>
+            <a href="/vendor_dashproducts" class="nav-item fade-in" style="animation-delay: 0.4s">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Recent Orders</span>
+            </a>
+            <a href="/create_flash_sale" class="nav-item fade-in" style="animation-delay: 0.5s">
+                <i class="fas fa-bolt"></i>
+                <span>Create Flash Sale</span>
+            </a>
+            <a href="/seller/reviews" class="nav-item fade-in" style="animation-delay: 0.6s">
+                <i class="fas fa-star"></i>
+                <span>Seller Reviews</span>
+            </a>
+            <a href="/vendor_earnings" class="nav-item fade-in" style="animation-delay: 0.7s">
+                <i class="fas fa-dollar-sign"></i>
+                <span>Seller Earnings</span>
+            </a>
+            <a href="/bulk_upload" class="nav-item fade-in active" style="animation-delay: 0.8s">
+                <i class="fas fa-file-upload"></i>
+                <span>CSV Uploads</span>
+            </a>
+        </nav>
+    </aside>
+<div class="steam-dashboard">
+<div class="upload-container">
+    <h2 class="steam-title">Bulk Upload Products</h2>
+    
+    <div class="steam-card">
+        <h5 class="steam-title" style="font-size: 18px">Instructions</h5>
+        <ol class="instructions">
+            <li>Download the CSV template below</li>
+            <li>Fill in your product details in the CSV file</li>
+            <li>Upload the completed CSV file</li>
+        </ol>
+        <a href="{{ url_for('download_csv_template') }}" class="steam-btn">
+            Download CSV Template
+        </a>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="drag-zone" id="dragZone">
+            <div class="drag-zone-icon">
+                <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <p>Drag & drop your CSV file here or click to browse</p>
+            <input type="file" class="file-input" id="csv_file" name="csv_file" accept=".csv">
+        </div>
+        <div class="progress-bar" id="progressBar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <button type="submit" class="steam-btn">Upload Products</button>
+    </form>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dragZone = document.getElementById('dragZone');
+    const fileInput = document.getElementById('csv_file');
+    const progressBar = document.getElementById('progressBar');
+    const progress = document.getElementById('progress');
+
+    // Handle drag & drop events
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dragZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dragZone.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dragZone.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        dragZone.classList.add('dragover');
+    }
+
+    function unhighlight(e) {
+        dragZone.classList.remove('dragover');
+    }
+
+    dragZone.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files;
+        
+        // Show upload animation
+        progressBar.style.display = 'block';
+        progress.style.width = '100%';
+    }
+
+    // Handle click to upload
+    dragZone.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) {
+            progressBar.style.display = 'block';
+            progress.style.width = '100%';
+        }
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,1831 @@
+{% extends "base.html" %}
+{% block title %} Home | GameBox {% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+    /* General Styles */
+    :root {
+    --flash-sale-color: #ff4757; /* Define the color variable */
+    --featured-sale-color: #363B4E; /* Define the color variable */
+    --text-primary: #040404;
+    --text-secondary: #9ca3af;
+    --halloween-orange: #b62640;
+    --halloween-purple: #6b1fa6;
+    --halloween-black: #1a1a1a;
+    --spooky-shadow: 0 0 15px rgba(255, 102, 0, 0.192);
+    --color-bg-primary: #1b2838;
+    --color-bg-secondary: #2a475e;
+    --color-text-primary: #dcdedf;
+    --color-text-hover: #ffffff;
+    --color-accent: #66c0f4;
+    --color-border: #355875;
+    }
+    body {
+        margin: 0;
+        padding: 0;
+        background: #080808;
+    }
+
+    /* Banner Section */
+    .banner-section {
+        position: relative;
+        text-align: center;
+        color: brown;
+        overflow: hidden; /* Ensures video does not overflow */
+        aspect-ratio: 2596 / 1080; /* Maintains the 2596x1080 aspect ratio */
+    }
+
+    .video-badge {
+        position: absolute;
+        top: 70px;
+        left: 20px;
+        background-color: var(--flash-sale-color);
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        z-index: 4; /* Ensure it appears above other elements */
+    }
+
+    .banner-section video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Ensures the video covers the container */
+        object-position: center; /* Centers the video within the container */
+        z-index: 1; /* Keeps the video above other elements if needed */
+        position: absolute; /* Positions the video absolutely within the container */
+        top: 0;
+        left: 0;
+    }
+
+    .banner-content {
+        position: absolute;
+        top: 50%; /* Adjust as needed */
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        z-index: 2; /* Ensures content stays above the video */
+    }
+
+    /* Unmute Button Styling */
+    #unmute-button {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        background-color: rgba(0,0,0,0.7);
+        border: none;
+        color: white;
+        padding: 10px;
+        cursor: pointer;
+        z-index: 4; /* Above video and content */
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #unmute-button:hover {
+        background-color: rgba(0,0,0,0.9);
+    }
+
+    /* Navigation Overlay */
+    .nav-overlay {
+        position: absolute;
+        top: 0;
+        width: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-list {
+        list-style: none;
+        padding: 10px;
+        display: flex;
+        justify-content: space-around;
+        background-color: rgba(48, 36, 36, 0.7); /* Dark brown with 90% opacity */
+    }
+
+    .nav-item {
+        display: inline-block;
+    }
+
+    .nav-link {
+        color: white;
+        text-decoration: none;
+    }
+
+    .search-box {
+        padding: 5px;
+        font-size: 14px;
+    }
+
+    .steam-search-button {
+        background-color: #b17a3b;
+        border: none;
+        border-radius: 2px;
+        color: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        padding: 5px 10px;
+        transition: background-color 0.2s;
+    }
+
+    .steam-search-button:hover {
+        background-color: #3e7aa5;
+    }
+
+    .steam-search-button svg {
+        width: 16px;
+        height: 16px;
+        margin-right: 5px;
+    }
+
+    /* Responsive Search Button */
+    @media (max-width: 768px) {
+        .steam-search-button span {
+            display: none;
+        }
+        .steam-search-button svg {
+            margin-right: 0;
+        }
+    }
+
+    /* Featured Products Section */
+    .featured-products {
+        margin: 20px 0;
+        text-align: center;
+        color: #FFFAE3;
+        position: relative; /* For positioning scroll buttons */
+    }
+
+    .featured-products h2 {
+        margin-bottom: 20px;
+    }
+
+    .product-grid {
+        display: flex;
+        overflow-x: auto; /* Enable horizontal scrolling */
+        gap: 20px;
+        padding: 20px;
+        scroll-behavior: smooth; /* Smooth scrolling */
+        -ms-overflow-style: none; /* Hide scrollbar for IE/Edge */
+        scrollbar-width: none; /* Hide scrollbar for Firefox */
+    }
+    .product-grid::-webkit-scrollbar {
+        display: none; /* Hide scrollbar for Chrome/Safari */
+    }
+
+    .product-card {
+        flex: 0 0 200px; /* Fixed width instead of percentage */
+        min-width: 200px; /* Ensure minimum width */
+        background: linear-gradient(to right, #5e478f, #7156ad);
+        border-radius: 7px;
+        height: 360px;
+        margin-bottom: 20px;
+        position: relative;
+        transition: transform 0.2s ease;
+        
+    }
+
+
+    @media (max-width: 1200px) {
+        .product-card {
+            flex: 0 0 25%; /* 100% / 4 cards */
+            max-width: 25%;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .product-card {
+            flex: 0 0 50%; /* 100% / 2 cards */
+            max-width: 50%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .product-card {
+            flex: 0 0 100%; /* 100% / 1 card */
+            max-width: 100%;
+        }
+    }
+
+    .product-card img {
+    width: 100%; /* Fixed width */
+    height: 200px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the area while maintaining aspect ratio */
+    transition: transform 0.15s ease; /* Optional hover effect */
+}
+
+    .product-card:hover img {
+        transform: scale(1.02);
+    }
+
+    .product-card h3 {
+        font-size: 1em;
+        text-align: center;
+        color: #f2e3d6;
+        margin: 10px 0;
+        line-height: 1.2;
+        height: 2.4em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        z-index: 2;
+    }
+
+    .product-card p {
+        font-size: 0.9em;
+        color: #f2e3d6;
+        margin: 5px 0;
+        z-index: 2;
+        text-align: center;
+    }
+
+    .product-card a {
+        font-size: 0.9em;
+        color: #b17a3b;
+        text-decoration: none;
+        margin-top: auto;
+        transition: color 0.3s ease;
+        z-index: 2;
+    }
+
+    .product-card a:hover {
+        color: #d39b5b;
+    }
+
+    .product-card:hover {
+        transform: scale(1.02);
+    }
+    .product-info {
+        background: rgba(0, 0, 0, 0.8);
+        padding: 10px;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+    }
+    .product-card .product-info {
+        position: absolute;
+        bottom: 10px;
+        background: rgba(0, 0, 0, 0.6);
+        color: #f2e3d6;
+        text-align: center;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 0.9em;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .product-card:hover .product-info {
+        opacity: 1;
+    }
+
+    /* Scroll Buttons */
+    .scroll-button {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background-color: #5a4747;
+        color: white;
+        border: none;
+        border-radius: 5px; /* Rectangle shape */
+        width: 60px;
+        height: 40px;
+        cursor: pointer;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        z-index: 10; /* Above product listings */
+    }
+
+    .left-button {
+        left: 0;
+        border-top-right-radius: 5px;
+        border-bottom-right-radius: 5px;
+    }
+
+    .right-button {
+        right: 0;
+        border-top-left-radius: 5px;
+        border-bottom-left-radius: 5px;
+    }
+    .scroll-button:hover {
+        background-color: #b17a3b;
+    }
+
+    /* Product Listings Section */
+    .product-section {
+        margin: 20px;
+        position: relative; /* For positioning scroll buttons */
+    }
+
+    .category-heading {
+        margin: 20px 0 10px 20px;
+    }
+
+    .category-link {
+        color: #FFFAE3;
+        text-decoration: none;
+        font-size: 24px;
+        display: inline-block;
+        transition: color 0.3s ease;
+    }
+
+    .category-link:hover {
+        color: #4CAF50;
+    }
+
+    .category-arrow {
+        opacity: 0;
+        margin-left: 5px;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .category-link:hover .category-arrow {
+        opacity: 1;
+        transform: translateX(5px);
+    }
+
+    .product-listings {
+        display: flex;
+        overflow-x: auto;
+        gap: 20px;
+        padding: 20px;
+        scroll-behavior: smooth;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .product-listings::-webkit-scrollbar {
+        display: none;
+    }
+
+    .product-listings::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .product-listings::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+
+    .product-listings::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    .product {
+        flex: 0 0 300px;
+        min-width: 300px;
+        background-color: rgba(0, 0, 0, 0.7);
+        height: 360px;
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .product img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 5px;
+    }
+
+    .product h3 {
+        margin: 10px 0;
+        font-size: 1.2em;
+        height: 2.4em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .product p {
+        margin: 5px 0;
+        font-size: 0.9em;
+    }
+
+    .current-price {
+        font-weight: bold;
+        color: #4CAF50;
+    }
+
+    .previous-price {
+        text-decoration: line-through;
+        color: #999;
+    }
+
+    .flash-sale {
+        color: #FF4500;
+        font-weight: bold;
+    }
+
+    .stock-status {
+        font-style: italic;
+    }
+
+    .date-added {
+        font-size: 0.8em;
+        color: #888;
+    }
+
+
+
+    .product:hover {
+        transform: scale(1.05); /* Slightly enlarge the product card */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add shadow on hover */
+    }
+
+    .end-sale-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: var(--flash-sale-color); /* Use the variable */
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    .start-sale-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: var(--flash-sale-color); /* Use the variable */
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    .flash-sale-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: var(--flash-sale-color); /* Use the variable */
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    .featured-sale-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: var(--featured-sale-color); /* Use the variable */
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    .wishlist-btn {
+    position: relative;
+    padding: 8px;
+    background: transparent;
+    border: 2px solid #ff4b6e;
+    color: #ff4b6e;
+    border-radius: 50%;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+}
+
+.wishlist-btn:hover {
+    background: #ff4b6e;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 75, 110, 0.3);
+}
+
+.wishlist-btn i {
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.wishlist-btn:hover i {
+    transform: scale(1.2);
+}
+
+.wishlist-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+    /* Ensure parent containers are positioned relative for absolute positioning of buttons */
+    .featured-products,
+    .product-section {
+        position: relative;
+    }
+    .product-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0 0 8px 0;
+        color: var(--text-primary);
+    }
+    .game-purchase-area {
+    border-radius: 4px;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.game-title {
+    color: #fff;
+    font-size: 6px;
+    margin: 0 0 0.75rem 0;
+    font-weight: 500;
+}
+
+.purchase-box {
+    background: linear-gradient(to right, rgba(0,0,0,0.2), rgba(0,0,0,0.5));
+    border-radius: 2px;
+    padding: 0.75rem;
+}
+
+.discount-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.discount-pct {
+    background: #4c6b22;
+    color: #beee11;
+    padding: 0.25rem 0.5rem;
+    border-radius: 2px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.price-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.original-price {
+    color: #738895;
+    font-size: 11px;
+    text-decoration: line-through;
+    position: relative;
+}
+
+.final-price {
+    color: #beee11;
+    font-size: 0.75rem;
+    font-weight: 50;
+}
+
+.regular-price-section .final-price {
+    color: #fff;
+}
+
+/* Free game styling */
+.final-price:contains('FREE') {
+    color: #00ff00;
+    font-weight: 600;
+}
+
+/* Hover effects */
+
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .game-title {
+        font-size: 16px;
+    }
+    
+    .discount-pct {
+        font-size: 1rem;
+    }
+    
+    .final-price {
+        font-size: 1.1rem;
+    }
+}
+
+/* Animation for price changes */
+@keyframes priceUpdate {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.price-box.updating {
+    animation: priceUpdate 0.3s ease-in-out;
+}
+
+/* Special styling for huge discounts (optional) */
+.discount-pct:contains('-90%'),
+.discount-pct:contains('-80%'),
+.discount-pct:contains('-70%') {
+    background: #940000;
+    color: #fff;
+}
+
+/* Make sure the product link doesn't overlap with the menu */
+.product-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Close dropdown when clicking outside */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: none;
+}
+.banner-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+
+/* Event Container */
+.halloween-event {
+
+  padding: 2rem;
+  text-align: center;
+  border-radius: 8px;
+  max-width: 800px;
+  margin: 2rem auto;
+}
+
+/* Event Title */
+.halloween-event h1 {
+  color: rgba(255, 250, 227, 0.8);
+  font-family: 'Press Start 2P', sans-serif;
+  font-weight: bold;
+  font-size: 40px;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  text-shadow: 3px 3px 0 rgb(31, 31, 31, 0.5);
+  animation: flicker 2s infinite;
+}
+
+/* Countdown Timer */
+.event-date {
+    color: rgba(255, 250, 227, 0.8);
+    font-family: 'Press Start 2P', sans-serif;
+    font-weight: bold;
+    font-size: 30px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    text-shadow: 3px 3px 0 rgb(31, 31, 31, 0.5);
+    animation: flicker 2s infinite;
+}
+
+/* Event Description */
+.event-description {
+    color: rgba(255, 250, 227, 0.8);
+    font-family: 'Press Start 2P', sans-serif;
+    font-weight: bold;
+    font-size: 30px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    text-shadow: 3px 3px 0 rgb(31, 31, 31, 0.5);
+    animation: flicker 2s infinite;
+}
+
+
+/* Flickering Animation */
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .halloween-event h1 {
+    font-size: 2.5rem;
+  }
+  
+  .event-date {
+    font-size: 2rem;
+  }
+  
+  .event-description {
+    font-size: 1.4rem;
+  }
+}
+.featured-title-container {
+    width: 100%; /* Full width for the container */
+    max-width: 100vw; /* Ensure it extends fully to both sides */
+    background-color: #ffffff !important;  /* Match your theme or desired background */
+    padding: 20px 0; /* Add some spacing for aesthetics */
+    display: flex; /* Center the content horizontally */
+    justify-content: center; /* Align content in the center */
+}
+.featured-title {
+    display: block; /* Make it take the full width */
+    width: 100%; /* Ensure it spans the full container width */
+    padding: 15px 0; /* Adjust vertical padding */
+    font-size: 24px; /* Adjust text size */
+    font-weight: bold; /* Make the text bold */
+    color: var(--steam-text); /* Text color */
+    border: #5b4949; /* White border */
+    border-radius: 4px; /* Rounded corners */
+    text-align: center; /* Center the text */
+    background: #5b4949; /* Transparent background */
+    transition: all 0.3s ease-in-out; /* Smooth transition */
+    margin: 0 auto; /* Center horizontally (if restricted width applies later) */
+}
+
+.featured-title::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(244, 102, 102, 0.1), transparent);
+    transition: 0.5s;
+}
+
+.featured-title:hover {
+    background: rgba(255, 255, 255, 0.1); /* Subtle background change on hover */
+    transform: translateY(-3px); /* Lift the button slightly */
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.4); /* Glow effect */
+}
+
+.featured-title:hover::before {
+    left: 100%;
+}
+
+.featured-title:active {
+    transform: translateY(1px);
+}
+.steam-particle {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1000;
+    background: rgba(244, 102, 102, 0.8); /* Adjust color for particles */
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(244, 102, 102, 0.5); /* Glow effect */
+}
+.search-container {
+    position: relative;
+    max-width: 300px; /* Reduced width */
+    width: 15;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+
+  .search-form {
+    position: relative;
+    width: 100%;
+    display: flex;
+    gap: 4px;
+  }
+
+  .search-box::placeholder {
+    color: #A4B7C4;
+  }
+
+  .search-box:focus {
+    outline: none;
+    border-color: #66c0f4;
+  }
+
+  .search-button {
+    height: 32px; /* Match input height */
+    width: 31px;
+    background: #8f6d3f; /* Steam's golden button color */
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+  }
+
+  .search-button:hover {
+    background: #a17c47;
+  }
+
+  .suggestion-list {
+    left: 0;
+    right: 0;
+    background: #1f3847;
+    border: 1px solid #17252e;
+    border-top: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    z-index: 1000;
+    border-radius: 3px;
+    
+  }
+
+  /* Rest of the suggestion styles remain the same */
+  .suggestion-card {
+    transition: background-color 0.2s;
+  }
+
+  .suggestion-card:hover {
+    background: #2a475e;
+  }
+
+  .suggestion-link {
+    display: flex;
+    text-decoration: none;
+    color: #fff;
+  }
+
+  .suggestion-image {
+    width: 120px;
+    height: 45px;
+    object-fit: cover;
+    margin-right: 12px;
+  }
+
+  .suggestion-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .suggestion-title {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    font-weight: normal;
+    color: #c7d5e0;
+  }
+
+  .suggestion-price-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+
+.nav-item {
+    position: relative;
+}
+
+.nav-link {
+    color: var(--color-text-primary);
+    text-decoration: none;
+    padding: 1rem;
+    display: block;
+}
+
+.nav-link:hover {
+    color: var(--color-text-hover);
+}
+
+.categories-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: var(--color-bg-primary);
+    min-width: 800px;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    grid-template-columns: 200px 1fr 1fr 1fr;
+    gap: 2rem;
+    z-index: 1000;
+}
+
+.nav-item:hover .categories-dropdown {
+    display: grid;
+}
+
+.category-section {
+    padding: 0.5rem;
+}
+
+.category-title {
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+}
+
+.category-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.category-item {
+    margin-bottom: 0.5rem;
+}
+
+.category-link {
+    color: var(--color-text-primary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    display: block;
+    padding: 0.25rem 0;
+}
+
+.category-link:hover {
+    color: var(--color-text-hover);
+}
+.categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .category-card {
+            position: relative;
+            height: 150px;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            background: linear-gradient(to right, #1b2838, #2a475e);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .category-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .category-card:hover img {
+            opacity: 0.9;
+        }
+
+        .category-name {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .category-card:hover .category-name {
+            color: var(--color-accent);
+        }
+/* Update the categories-grid styling */
+.categories-wrapper {
+    position: relative;
+    padding: 0 60px; /* Make space for scroll buttons */
+}
+
+.categories-grid {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.categories-scroll-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 80px;
+    background: rgba(90, 71, 71, 0.8);
+    border: none;
+    color: white;
+    cursor: pointer;
+    z-index: 10;
+    transition: background-color 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.categories-grid::-webkit-scrollbar {
+    display: none;
+}
+
+.category-card {
+    flex: 0 0 250px; /* Fixed width for each card */
+    min-width: 250px;
+}
+
+/* Add scroll buttons styles specific to categories */
+.categories-scroll-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: #5a4747;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    width: 40px;
+    height: 80px;
+    cursor: pointer;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: background-color 0.3s ease;
+}
+
+.categories-scroll-button:hover {
+    background: rgba(177, 122, 59, 0.9);
+}
+
+.categories-scroll-left {
+    left: 10px;
+}
+
+.categories-scroll-right {
+    right: 10px;
+}
+</style>
+
+
+<!-- Banner Section -->
+<div class="banner-section">
+    <video id="banner-video" autoplay playsinline muted src="{{ url_for('static', filename='uploads/video1.mp4') }}">
+        Your browser does not support the video tag.
+    </video>
+
+    <!-- Video Badge -->
+    <div class="video-badge">Flash Sale!</div>
+
+    <!-- Unmute Button -->
+    <button id="unmute-button" aria-label="Toggle Mute">
+        <i class="fas fa-volume-off"></i>
+    </button>
+    
+    <!-- Navigation Overlay -->
+    <nav class="nav-overlay">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="#" class="nav-link">Your Store</a></li>
+            <li class="nav-item"><a href="/info" class="nav-link">Games info</a></li>
+            <li class="nav-item"><a href="#" class="nav-link">Categories</a>
+            <div class="categories-dropdown">
+                <!-- Special Sections -->
+                <div class="category-section">
+                    <h3 class="category-title">Special Sections</h3>
+                    <ul class="category-list">
+                        <li class="category-item"><a href="#" class="category-link">Free To Play</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Demos</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Early Access</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Steam Deck</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Great on Deck</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Controller-Friendly</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Remote Play</a></li>
+                        <li class="category-item"><a href="#" class="category-link">VR Titles</a></li>
+                        <li class="category-item"><a href="#" class="category-link">VR Hardware</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Software</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Soundtracks</a></li>
+                    </ul>
+                </div>
+                <div class="category-section">
+                    <h3 class="category-title">Genres</h3>
+                    <ul class="category-list">
+                        <li class="category-item"><a href="#" class="category-link">Action</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Arcade & Rhythm</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Fighting & Martial Arts</a></li>
+                        <li class="category-item"><a href="#" class="category-link">First-Person Shooter</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Hack & Slash</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Platformer & Runner</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Third-Person Shooter</a></li>
+                        <li class="category-item"><a href="#" class="category-link">shmup</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Adventure</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Casual</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Hidden Object</a></li>
+                        <li class="category-item"><a href="#" class="category-link">Metroidvania</a></li>
+                    </ul>
+                </div>
+                  <!-- RPG & Strategy -->
+        <div class="category-section">
+            <h3 class="category-title">RPG & Strategy</h3>
+            <ul class="category-list">
+                <li class="category-item"><a href="#" class="category-link">Role-Playing</a></li>
+                <li class="category-item"><a href="#" class="category-link">Action RPG</a></li>
+                <li class="category-item"><a href="#" class="category-link">Adventure RPG</a></li>
+                <li class="category-item"><a href="#" class="category-link">JRPG</a></li>
+                <li class="category-item"><a href="#" class="category-link">Party-Based</a></li>
+                <li class="category-item"><a href="#" class="category-link">Rogue-Like</a></li>
+                <li class="category-item"><a href="#" class="category-link">Strategy RPG</a></li>
+                <li class="category-item"><a href="#" class="category-link">Turn-Based</a></li>
+                <li class="category-item"><a href="#" class="category-link">Strategy</a></li>
+                <li class="category-item"><a href="#" class="category-link">Card & Board</a></li>
+                <li class="category-item"><a href="#" class="category-link">City & Settlement</a></li>
+                <li class="category-item"><a href="#" class="category-link">Real-Time Strategy</a></li>
+                <li class="category-item"><a href="#" class="category-link">Tower Defense</a></li>
+                <li class="category-item"><a href="#" class="category-link">Turn-Based Strategy</a></li>
+            </ul>
+        </div>
+        <div class="category-section">
+            <h3 class="category-title">Themes</h3>
+            <ul class="category-list">
+                <li class="category-item"><a href="#" class="category-link">Adult Only</a></li>
+                <li class="category-item"><a href="#" class="category-link">Anime</a></li>
+                <li class="category-item"><a href="#" class="category-link">Horror</a></li>
+                <li class="category-item"><a href="#" class="category-link">Mystery & Detective</a></li>
+                <li class="category-item"><a href="#" class="category-link">Open World</a></li>
+                <li class="category-item"><a href="#" class="category-link">Sci-Fi & Cyberpunk</a></li>
+                <li class="category-item"><a href="#" class="category-link">Space</a></li>
+                <li class="category-item"><a href="#" class="category-link">Survival</a></li>
+            </ul>
+        </div>
+    </div>
+</li>
+            <li class="nav-item"><a href="/featured_products" class="nav-link">Featured Products</a></li>
+            <li class="nav-item"><a href="#" class="nav-link">News</a></li>
+            <li class="nav-item"><a href="/labs" class="nav-link">Labs</a></li>
+            <li class="nav-item">
+                <form action="{{ url_for('search') }}" method="GET">
+                    <input type="text" name="query" id="search-box" class="search-box" placeholder="Search" autocomplete="off">
+                    <ul id="search-suggestions" class="suggestion-list" style="display:none;"></ul>                    <button type="submit" class="steam-search-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+                </form>
+                
+                
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Banner Content -->
+    <div class="banner-content">
+        <div class="halloween-event">
+            <h1>GAMEBOX PROGRESS CHECKING</h1>
+            <p class="event-description">SIR JOHN KAAWAAN MO KAMi</p>
+            <div class="event-date" id="countdown">COUNT UNTIL PROJECT CHECKING</div> 
+
+        </div> 
+    </div> 
+</div>
+
+<!-- Featured Products Section -->
+<div class="featured-products-container">
+    <div class="featured-products">
+        <h2 class="featured-title">Featured Products</h2>
+        <div class="product-grid" id="featured-product-grid">
+            {% for product in featured_products %}
+            <div class="product-card">
+            <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                <img src="{{ asset_url(product.product_picture) }}" alt="{{ product.product_name }}">
+                {% if product.is_featured %}
+                <div class="featured-sale-badge">Featured!</div>
+                {% endif %}
+                <div class="game-purchase-area">
+                    <h3 class="game-title">{{ product.product_name }}</h3>
+                    <div class="purchase-box">
+                        {% if product.previous_price and product.previous_price != 0 %}
+                        <div class="discount-section">
+                            <div class="discount-pct">
+                                {{ ((product.previous_price - product.current_price) / product.previous_price * 100) | round }}%
+                            </div>
+                            <div class="price-box">
+                                <div class="original-price">${{ product.previous_price|default(0) }}</div>
+                                {% if product.current_price == 0 %}
+                                <div class="final-price" style="color: #beee11;">FREE</div>
+                                {% else %}
+                                <div class="final-price">${{ product.current_price }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="regular-price-section">
+                            {% if product.current_price == 0 %}
+                            <div class="final-price">FREE</div>
+                            {% else %}
+                            <div class="final-price">${{ product.current_price }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+<div class="flash-sale-container">
+    <div class="featured-products">
+        <h2 class="featured-title">Flash Sale</h2>
+        <div class="product-grid" id="flash-sale-product-grid">
+            {% for product in flash_sale %}
+            <div class="product-card">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                    <img src="{{ asset_url(product.product_picture) }}" alt="{{ product.product_name }}">                    <div class="game-purchase-area">
+                        <h3 class="game-title">{{ product.product_name }}</h3>
+                        <div class="purchase-box">
+                            {% if product.previous_price and product.previous_price != 0 %}
+                            <div class="discount-section">
+                                <div class="discount-pct">
+                                    {{ ((product.previous_price - product.sale_price) / product.previous_price * 100) | round }}%
+                                </div>
+                                <div class="price-box">
+                                    <div class="original-price">${{ product.previous_price|default(0) }}</div>
+                                    {% if product.sale_price == 0 %}
+                                    <div class="final-price" style="color: #beee11;">FREE</div>
+                                    {% else %}
+                                    <div class="final-price" style="color: #beee11;">${{ product.sale_price }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            {% else %}
+                            <div class="regular-price-section">
+                                {% if product.sale_price == 0 %}
+                                <div class="final-price" style="color: #beee11;">FREE</div>
+                                {% else %}
+                                <div class="final-price" style="color: #beee11;">${{ product.sale_price }}</div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            <p class="end-sale-badge">{{ product.start_time }}</p>
+                            <p class="featured-sale-badge">{{ product.end_time }}</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<div class="categories-browse-container">
+    <h2 class="featured-title">Browse by Categories</h2>
+    <div class="categories-wrapper">
+            <button class="categories-scroll-button categories-scroll-left" id="categoriesScrollLeft">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="categories-scroll-button categories-scroll-right" id="categoriesScrollRight">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+        <div class="categories-grid" id="categories-grid">
+            <!-- Categories sorted alphabetically -->
+            <a href="{{ url_for('category_page', category_name='Action') }}" class="category-card">
+                <img src="{{ asset_url('categories/action.png') }}" alt="Action">
+                <div class="category-name">Action</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='ActionRPG') }}" class="category-card">
+                <img src="{{ asset_url('categories/arpg.png') }}" alt="Action RPG">
+                <div class="category-name">Action RPG</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Adult') }}" class="category-card">
+                <img src="{{ asset_url('categories/adult.png') }}" alt="Adult Only">
+                <div class="category-name">Adult Only</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Adventure') }}" class="category-card">
+                <img src="{{ asset_url('categories/anime.png') }}" alt="Adventure">
+                <div class="category-name">Adventure</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Anime') }}" class="category-card">
+                <img src="{{ asset_url('categories/adventure.png') }}" alt="Anime">
+                <div class="category-name">Anime</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Arcade') }}" class="category-card">
+                <img src="{{ asset_url('categories/arcade.png') }}" alt="Arcade & Rhythm">
+                <div class="category-name">Arcade & Rhythm</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Card') }}" class="category-card">
+                <img src="{{ asset_url('categories/card.png') }}" alt="Card & Board">
+                <div class="category-name">Card & Board</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Casual') }}" class="category-card">
+                <img src="{{ asset_url('categories/casual.png') }}" alt="Casual">
+                <div class="category-name">Casual</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Fighting') }}" class="category-card">
+                <img src="{{ asset_url('categories/fighting.png') }}" alt="Fighting">
+                <div class="category-name">Fighting & Martial Arts</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='FPS') }}" class="category-card">
+                <img src="{{ asset_url('categories/fps.png') }}" alt="FPS">
+                <div class="category-name">First-Person Shooter</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Hack') }}" class="category-card">
+                <img src="{{ asset_url('categories/hack.png') }}" alt="Hack & Slash">
+                <div class="category-name">Hack & Slash</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Hidden') }}" class="category-card">
+                <img src="{{ asset_url('categories/hidden.png') }}" alt="Hidden Object">
+                <div class="category-name">Hidden Object</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Horror') }}" class="category-card">
+                <img src="{{ asset_url('categories/horror.png') }}" alt="Horror">
+                <div class="category-name">Horror</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='JRPG') }}" class="category-card">
+                <img src="{{ asset_url('categories/jrpg.png') }}" alt="JRPG">
+                <div class="category-name">JRPG</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Metroidvania') }}" class="category-card">
+                <img src="{{ asset_url('categories/idvania.png') }}" alt="Metroidvania">
+                <div class="category-name">Metroidvania</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Mystery') }}" class="category-card">
+                <img src="{{ asset_url('categories/mystery.png') }}" alt="Mystery">
+                <div class="category-name">Mystery & Detective</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='OpenWorld') }}" class="category-card">
+                <img src="{{ asset_url('categories/openworld.png') }}" alt="Open World">
+                <div class="category-name">Open World</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Platformer') }}" class="category-card">
+                <img src="{{ asset_url('categories/platformer.png') }}" alt="Platformer">
+                <div class="category-name">Platformer & Runner</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='RPG') }}" class="category-card">
+                <img src="{{ asset_url('categories/rpg.png') }}" alt="RPG">
+                <div class="category-name">Role-Playing</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='RTS') }}" class="category-card">
+                <img src="{{ asset_url('categories/rts.png') }}" alt="RTS">
+                <div class="category-name">Real-Time Strategy</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='SciFi') }}" class="category-card">
+                <img src="{{ asset_url('categories/scifi.png') }}" alt="Sci-Fi">
+                <div class="category-name">Sci-Fi & Cyberpunk</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Space') }}" class="category-card">
+                <img src="{{ asset_url('categories/space.png') }}" alt="Space">
+                <div class="category-name">Space</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Strategy') }}" class="category-card">
+                <img src="{{ asset_url('categories/strategy.png') }}" alt="Strategy">
+                <div class="category-name">Strategy</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='Survival') }}" class="category-card">
+                <img src="{{ asset_url('categories/horror.png') }}" alt="Survival">
+                <div class="category-name">Survival</div>
+            </a>
+            <a href="{{ url_for('category_page', category_name='TPS') }}" class="category-card">
+                <img src="{{ asset_url('categories/fps.png') }}" alt="TPS">
+                <div class="category-name">Third-Person Shooter</div>
+            </a>
+        </div>
+</div>
+</div>
+
+<!-- Product Listings -->
+{% for category, products in products_by_category.items()|sort %}
+<div class="product-section">
+    <h2 class="category-heading">
+        <a href="{{ url_for('category_page', category_name=category) }}" 
+           class="category-link">
+            {{ category }}
+            <span class="category-arrow">→</span>
+        </a>
+    </h2>
+    <div class="product-listings" id="product-listings-{{ loop.index }}">
+        {% for product in products %}
+        <div class="product-card">
+            <div class="menu-dropdown">
+                <button class="menu-dots" onclick="event.preventDefault(); toggleDropdown('{{ product.id }}')">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div class="dropdown-content" id="dropdown-{{ product.id }}">
+                    <form action="{{ url_for('wishlist', product_id=product.id) }}" method="POST">
+                        <button type="submit" class="dropdown-item">
+                            <i class="fas fa-heart"></i> Add to Wishlist
+                        </button>
+                    </form>
+                    <button type="submit" class="dropdown-item">
+                        <i class="fa-solid fa-bookmark"></i> Save for later
+                    </button>
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                        <button type="submit" class="dropdown-item">
+                            <i class="fas fa-cart-shopping"></i> Add to Cart
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-link">
+                <img src="{{ asset_url(product.product_picture) }}" 
+                     alt="{{ product.product_name }}" 
+                     loading="lazy"
+                     class="product-image">
+                
+                {% if product.flash_sale %}
+                <div class="flash-sale-badge">Flash Sale!</div>
+                {% endif %}
+                
+                <div class="game-purchase-area">
+                    <h3 class="game-title">{{ product.product_name }}</h3>
+                    
+                    <div class="purchase-box">
+                        {% if product.previous_price %}
+                        <div class="discount-section">
+                            <div class="discount-pct">
+                                {{ ((product.previous_price - product.current_price) / product.previous_price * 100) | round }}%
+                            </div>
+                            <div class="price-box">
+                                <div class="original-price">${{ product.previous_price }}</div>
+                                {% if product.current_price == 0 %}
+                                <div class="final-price" style="color: #beee11;">FREE</div>
+                                {% else %}
+                                <div class="final-price">${{ product.current_price }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="regular-price-section">
+                            {% if product.current_price == 0 %}
+                            <div class="final-price" style="color: #beee11;">FREE</div>
+                            {% else %}
+                            <div class="final-price" style="color: #beee11;">${{ product.current_price }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+
+<!-- JavaScript Section -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add animation when prices update
+    const priceBoxes = document.querySelectorAll('.price-box');
+    
+    // Example of how to trigger the animation when prices update
+    function updatePriceAnimation(priceBox) {
+        priceBox.classList.add('updating');
+        setTimeout(() => {
+            priceBox.classList.remove('updating');
+        }, 300);
+    }
+
+    // Optional: Trigger animation when price box is clicked (for demo purposes)
+    priceBoxes.forEach(box => {
+        box.addEventListener('click', () => {
+            updatePriceAnimation(box);
+        });
+    });
+});
+    document.addEventListener("DOMContentLoaded", function () {
+        // Function to initialize scroll buttons for a given container
+        function initializeScrollButtons(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            // Create left and right buttons
+            const leftButton = document.createElement("button");
+            leftButton.textContent = "←";
+            leftButton.classList.add("scroll-button", "left-button");
+
+            const rightButton = document.createElement("button");
+            rightButton.textContent = "→";
+            rightButton.classList.add("scroll-button", "right-button");
+
+            // Append buttons to the container's parent
+            container.parentElement.appendChild(leftButton);
+            container.parentElement.appendChild(rightButton);
+
+            // Event listeners for scroll buttons
+            leftButton.addEventListener("click", function () {
+                container.scrollBy({
+                    left: -container.clientWidth, // Scroll left by container's width (8 cards)
+                    behavior: 'smooth'
+                });
+            });
+
+            rightButton.addEventListener("click", function () {
+                container.scrollBy({
+                    left: container.clientWidth, // Scroll right by container's width (8 cards)
+                    behavior: 'smooth'
+                });
+            });
+        }
+
+        // Initialize scroll buttons for Featured Products
+        initializeScrollButtons("featured-product-grid");
+
+        // Initialize scroll buttons for each Product Listings
+        const productListings = document.querySelectorAll(".product-listings");
+        productListings.forEach((listing, index) => {
+            initializeScrollButtons(`product-listings-${index + 1}`);
+        });
+
+        // Video rotation functionality
+        const videos = [
+            "{{ url_for('static', filename='uploads/video1.mp4') }}",
+            "{{ url_for('static', filename='uploads/video2.mp4') }}",
+            "{{ url_for('static', filename='uploads/video3.mp4') }}",
+            "{{ url_for('static', filename='uploads/video4.mp4') }}",
+            "{{ url_for('static', filename='uploads/video5.mp4') }}",
+            "{{ url_for('static', filename='uploads/video6.mp4') }}",
+            "{{ url_for('static', filename='uploads/video7.mp4') }}",
+            "{{ url_for('static', filename='uploads/video8.mov') }}",
+            "{{ url_for('static', filename='uploads/video9.mov') }}",
+            "{{ url_for('static', filename='uploads/video10.mov') }}",
+            "{{ url_for('static', filename='uploads/video11.mov') }}",
+            "{{ url_for('static', filename='uploads/video12.mov') }}",
+
+
+        ];
+
+        const duration = 20000; // 25 seconds per video
+        let playlist = []; // Will contain the shuffled list
+        let currentVideoIndex = 0;
+
+        // Function to shuffle an array using the Fisher-Yates algorithm
+        function shuffleArray(array) {
+            let m = array.length, t, i;
+
+            // While there remain elements to shuffle
+            while (m) {
+                // Pick a remaining element
+                i = Math.floor(Math.random() * m--);
+
+                // Swap it with the current element
+                t = array[m];
+                array[m] = array[i];
+                array[i] = t;
+            }
+
+            return array;
+        }
+
+        // Initialize the playlist
+        function initPlaylist() {
+            playlist = shuffleArray(videos.slice()); // Clone and shuffle the videos array
+            currentVideoIndex = 0;
+        }
+
+        // Function to change the video
+        function changeVideo() {
+            const bannerVideo = document.getElementById('banner-video');
+
+            if (currentVideoIndex >= playlist.length) {
+                // All videos have been played; reshuffle the playlist
+                initPlaylist();
+            }
+
+            bannerVideo.src = playlist[currentVideoIndex];
+            bannerVideo.play(); // Automatically play the video when changed
+
+            currentVideoIndex++;
+        }
+
+        // Initialize the playlist when the page loads
+        initPlaylist();
+
+        // Start playing the first video immediately
+        changeVideo();
+
+        // Change video every duration milliseconds
+        setInterval(changeVideo, duration);
+
+        // Unmute Button Functionality
+        document.getElementById('unmute-button').addEventListener('click', function() {
+            const video = document.getElementById('banner-video');
+            const icon = this.querySelector('i');
+            if (video.muted) {
+                video.muted = false;
+                icon.classList.remove('fa-volume-off');
+                icon.classList.add('fa-volume-up');
+            } else {
+                video.muted = true;
+                icon.classList.remove('fa-volume-up');
+                icon.classList.add('fa-volume-off');
+            }
+        });
+        // Particle effect on hover for the h2
+        const featuredTitle = document.querySelector('.featured-title');
+        const audioHover = new Audio("{{ url_for('static', filename='sounds/hover.mp3') }}");
+        audioHover.volume = 0.2;
+
+        class SteamParticle {
+            constructor(x, y, angle, velocity) {
+                this.element = document.createElement('div');
+                this.element.className = 'steam-particle';
+                this.element.style.width = '4px';
+                this.element.style.height = '4px';
+                this.element.style.left = `${x}px`;
+                this.element.style.top = `${y}px`;
+                document.body.appendChild(this.element);
+
+                this.angle = angle;
+                this.velocity = velocity;
+                this.lifetime = 1000;
+                this.startTime = Date.now();
+
+                this.animate();
+            }
+
+            animate() {
+                const elapsed = Date.now() - this.startTime;
+                const progress = elapsed / this.lifetime;
+
+                if (progress >= 1) {
+                    this.element.remove();
+                    return;
+                }
+
+                const dx = Math.cos(this.angle) * this.velocity * progress;
+                const dy = Math.sin(this.angle) * this.velocity * progress;
+                const opacity = 1 - progress;
+
+                this.element.style.transform = `translate(${dx * 50}px, ${dy * 50}px)`;
+                this.element.style.opacity = opacity;
+
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        featuredTitle.addEventListener('mouseover', (e) => {
+            if (audioHover.paused) {
+                audioHover.play().catch(() => {});
+            } else {
+                audioHover.currentTime = 0;
+            }
+
+            const rect = featuredTitle.getBoundingClientRect();
+            for (let i = 0; i < 5; i++) {
+                const x = rect.left + Math.random() * rect.width;
+                const y = rect.top + Math.random() * rect.height;
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 1 + Math.random() * 2;
+
+                new SteamParticle(x, y, angle, velocity);
+            }
+        });
+    });
+</script>
+<!-- Search Suggestions Script -->
+<script>
+    document.getElementById("search-box").addEventListener("input", function () {
+        const query = this.value.trim();
+        const suggestions = document.getElementById("search-suggestions");
+    
+        if (query.length > 0) {
+            fetch(`/get-suggestions?query=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    suggestions.innerHTML = ""; // Clear previous suggestions
+                    suggestions.style.display = "none";
+    
+                    if (data.length > 0) {
+                        data.forEach(item => {
+                            const suggestionCard = document.createElement("div");
+                            suggestionCard.classList.add("suggestion-card");
+    
+                            const suggestionLink = document.createElement("a");
+                            suggestionLink.href = `/product/${item.id}`;
+                            suggestionLink.classList.add("suggestion-link");
+    
+                            const suggestionImage = document.createElement("img");
+                            suggestionImage.src = item.product_picture && item.product_picture.startsWith('http')
+                                ? item.product_picture
+                                : `{{ supabase_storage_url('') }}${item.product_picture}`;
+                            suggestionImage.alt = item.product_name;
+                            suggestionImage.classList.add("suggestion-image");
+    
+                            const suggestionContent = document.createElement("div");
+                            suggestionContent.classList.add("suggestion-content");
+    
+                            const suggestionTitle = document.createElement("h3");
+                            suggestionTitle.classList.add("suggestion-title");
+                            suggestionTitle.textContent = item.product_name;
+    
+                            const suggestionPriceBox = document.createElement("div");
+                            suggestionPriceBox.classList.add("suggestion-price-box");
+    
+                            if (item.previous_price && item.previous_price != 0) {
+                                const suggestionDiscountSection = document.createElement("div");
+                                suggestionDiscountSection.classList.add("suggestion-discount-section");
+    
+                                const suggestionDiscountPct = document.createElement("div");
+                                suggestionDiscountPct.classList.add("suggestion-discount-pct");
+                                suggestionDiscountPct.textContent = `${Math.round(((item.previous_price - item.current_price) / item.previous_price) * 100)}%`;
+    
+                                const suggestionOriginalPrice = document.createElement("div");
+                                suggestionOriginalPrice.classList.add("suggestion-original-price");
+                                suggestionOriginalPrice.textContent = `$${item.previous_price}`;
+    
+                                const suggestionFinalPrice = document.createElement("div");
+                                suggestionFinalPrice.classList.add("suggestion-final-price");
+                                suggestionFinalPrice.textContent = item.current_price == 0 ? "FREE" : `$${item.current_price}`;
+    
+                                suggestionDiscountSection.appendChild(suggestionDiscountPct);
+                                suggestionPriceBox.appendChild(suggestionOriginalPrice);
+                                suggestionPriceBox.appendChild(suggestionFinalPrice);
+                                suggestionPriceBox.appendChild(suggestionDiscountSection);
+                            } else {
+                                const suggestionFinalPrice = document.createElement("div");
+                                suggestionFinalPrice.classList.add("suggestion-final-price");
+                                suggestionFinalPrice.textContent = item.current_price == 0 ? "FREE" : `$${item.current_price}`;
+                                suggestionPriceBox.appendChild(suggestionFinalPrice);
+                            }
+    
+                            suggestionContent.appendChild(suggestionTitle);
+                            suggestionContent.appendChild(suggestionPriceBox);
+                            suggestionLink.appendChild(suggestionImage);
+                            suggestionLink.appendChild(suggestionContent);
+                            suggestionCard.appendChild(suggestionLink);
+                            suggestions.appendChild(suggestionCard);
+                        });
+                        suggestions.style.display = "block";
+                    }
+                })
+                .catch(err => console.error(err));
+        } else {
+            suggestions.style.display = "none"; // Hide suggestions if query is empty
+        }
+    });
+    </script>
+    <script>
+// Add this to your existing DOMContentLoaded event listener
+document.addEventListener('DOMContentLoaded', function() {
+    // Categories scroll functionality
+    const categoriesGrid = document.getElementById('categories-grid');
+    const leftButton = document.getElementById('categoriesScrollLeft');
+    const rightButton = document.getElementById('categoriesScrollRight');
+
+    if (categoriesGrid && leftButton && rightButton) {
+        const scrollAmount = 800; // Adjust this value based on your card width
+
+        // Left scroll button
+        leftButton.addEventListener('click', () => {
+            categoriesGrid.scrollBy({
+                left: -scrollAmount,
+                behavior: 'smooth'
+            });
+        });
+
+        // Right scroll button
+        rightButton.addEventListener('click', () => {
+            categoriesGrid.scrollBy({
+                left: scrollAmount,
+                behavior: 'smooth'
+            });
+        });
+
+        // Show/hide buttons based on scroll position
+        const updateButtonVisibility = () => {
+            const isAtStart = categoriesGrid.scrollLeft === 0;
+            const isAtEnd = 
+                categoriesGrid.scrollLeft >= 
+                (categoriesGrid.scrollWidth - categoriesGrid.clientWidth);
+
+            leftButton.style.opacity = isAtStart ? '0.5' : '1';
+            leftButton.style.pointerEvents = isAtStart ? 'none' : 'auto';
+            
+            rightButton.style.opacity = isAtEnd ? '0.5' : '1';
+            rightButton.style.pointerEvents = isAtEnd ? 'none' : 'auto';
+        };
+
+        // Initial button visibility
+        updateButtonVisibility();
+
+        // Update button visibility on scroll
+        categoriesGrid.addEventListener('scroll', updateButtonVisibility);
+    }
+});
+    </script>
+{% endblock %}
+

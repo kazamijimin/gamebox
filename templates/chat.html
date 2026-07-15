@@ -1,0 +1,479 @@
+{% extends "base.html" %}
+{% block title %} Chat | GameBox {% endblock %}
+{% block content %}
+<style>
+    :root {
+        /* General Colors */
+        --background-dark: #1e1b29; /* Dark purple/gray background */
+        --accent-pink: #ff0080; /* Bright neon pink */
+        --accent-cyan: #00d6d6; /* Neon cyan */
+        --text-light: #ffffff; /* Bright white text */
+        --text-muted: #b0a9c5; /* Muted text */
+        --button-hover: #3a334a; /* Button hover background */
+        --input-background: #2a2438; /* Input fields background */
+        --input-border: #6c567b; /* Input fields border */
+        --card-border: #5a4a6d; /* Card border color */
+        --highlight-color: #00e1e1; /* Cyan highlight color */
+        --success-color: #28a745; /* Success state */
+        --error-color: #cc0000; /* Error or delete button */
+
+        /* Chat Colors */
+        --chat-bg: #1f2f42;
+        --chat-message-bg: #2a475e;
+        --chat-message-own-bg: #2f89bc;
+        --chat-input-bg: #2a3f5a;
+
+        /* Spacing */
+        --spacing-xs: 8px;
+        --spacing-sm: 12px;
+        --spacing-md: 16px;
+        --spacing-lg: 24px;
+    }
+
+    .chat-container {
+        display: flex;
+        height: 85vh;
+        background: var(--background-dark);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        margin: var(--spacing-lg);
+    }
+
+    .chat-list {
+        width: 280px;
+        background: var(--input-background);
+        border-right: 1px solid var(--input-border);
+        overflow-y: auto;
+    }
+
+    .chat-item {
+        display: flex;
+        align-items: center;
+        padding: var(--spacing-sm);
+        color: var(--text-light);
+        cursor: pointer;
+        transition: background 0.2s ease;
+        border-left: 3px solid transparent;
+    }
+
+    .chat-item:hover {
+        background: var(--chat-message-bg);
+        border-left-color: var(--highlight-color);
+    }
+
+    .chat-item.active {
+        background: var(--chat-bg);
+        border-left-color: var(--highlight-color);
+    }
+
+    .chat-item img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: var(--spacing-sm);
+        border: 2px solid var(--chat-message-bg);
+    }
+
+    .user-info {
+        flex-grow: 1;
+    }
+
+    .user-name {
+        color: var(--text-light);
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .user-status {
+        font-size: 12px;
+        color: var(--accent-cyan);
+    }
+
+    .chat-window {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--chat-bg);
+    }
+
+    .chat-header {
+        padding: var(--spacing-md);
+        background: var(--input-background);
+        border-bottom: 1px solid var(--chat-message-bg);
+        display: flex;
+        align-items: center;
+    }
+
+    .chat-header img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        margin-right: var(--spacing-sm);
+    }
+
+    #messages {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: var(--spacing-md);
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-sm);
+        background: var(--background-dark);
+    }
+
+    .message {
+        max-width: 80%;
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-radius: 8px;
+        position: relative;
+        animation: messageAppear 0.3s ease;
+    }
+
+    .message.received {
+        background: var(--chat-message-bg);
+        align-self: flex-start;
+        margin-right: auto;
+    }
+
+    .message.sent {
+        background: var(--chat-message-own-bg);
+        align-self: flex-end;
+        margin-left: auto;
+    }
+
+    .message-content {
+        color: var(--text-light);
+        margin-bottom: 4px;
+    }
+
+    .message-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .chat-input-container {
+        padding: var(--spacing-sm);
+        background: var(--input-background);
+        display: flex;
+        gap: var(--spacing-sm);
+    }
+
+    #chat-input {
+        flex-grow: 1;
+        background: var(--chat-input-bg);
+        border: 1px solid var(--chat-message-bg);
+        border-radius: 4px;
+        padding: var(--spacing-sm) var(--spacing-md);
+        color: var(--text-light);
+        transition: border-color 0.2s ease;
+    }
+
+    #chat-input:focus {
+        outline: none;
+        border-color: var(--highlight-color);
+    }
+
+    #send-button {
+        background: var(--highlight-color);
+        color: var(--text-light);
+        border: none;
+        border-radius: 4px;
+        padding: var(--spacing-sm) var(--spacing-md);
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    #send-button:hover {
+        background: var(--button-hover);
+    }
+
+    /* Animations */
+    @keyframes messageAppear {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .typing-indicator {
+        display: none;
+        color: var(--text-light);
+        font-size: 12px;
+        padding: var(--spacing-sm);
+    }
+
+    .typing-indicator.active {
+        display: block;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--input-background);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--chat-message-bg);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--highlight-color);
+    }
+    /* Chat Container Styles */
+#messages {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px;
+    height: 500px;
+    overflow-y: auto;
+    background: var(--background-dark);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Message Bubble Styles */
+.message-element {
+    display: flex;
+    gap: 12px;
+    max-width: 80%;
+    animation: fadeIn 0.3s ease;
+}
+
+/* Sender's message alignment */
+.message-element.sent {
+    margin-left: auto;
+    flex-direction: row-reverse;
+}
+
+/* Message Content Container */
+.message-content {
+    background: var(--chat-message-bg);
+    padding: 12px;
+    border-radius: 12px;
+    position: relative;
+}
+
+/* Profile Image Styles */
+.message-element img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--highlight-color);
+    object-fit: cover;
+}
+
+/* Message Text Styles */
+.message-content strong {
+    color: var(--highlight-color);
+    font-size: 0.9rem;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.message-content p {
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.message-content small {
+    color: #8f98a0;
+    font-size: 0.75rem;
+    display: block;
+    margin-top: 4px;
+    text-align: right;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scrollbar Styling */
+#messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#messages::-webkit-scrollbar-track {
+    background: var(--background-dark);
+}
+
+#messages::-webkit-scrollbar-thumb {
+    background: var(--highlight-color);
+    border-radius: 3px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .message-element {
+        max-width: 90%;
+    }
+    
+    .message-element img {
+        width: 32px;
+        height: 32px;
+    }
+}
+.message-bubble {
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 15px;
+    max-width: 80%;
+}
+
+.message-bubble.sent {
+    background: var(--chat-message-own-bg);
+    align-self: flex-end;
+    margin-left: auto;
+}
+
+.message-bubble.received {
+    background: var(--chat-message-bg); 
+    align-self: flex-start;
+    margin-right: auto;
+}
+</style>
+
+<div class="chat-container">
+    <div class="chat-list">
+        <!-- Display list of conversations (this can be dynamic, e.g. a list of other users you have chatted with) -->
+        {% for user in users %}
+        <a href="{{ url_for('chat', user_id=user.id) }}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+            <div class="chat-item">
+                <img src="{{ asset_url(user.image_path) }}" alt="Profile Picture">
+                <div class="user-info">
+                    <div class="user-name">{{ user.first_name }}</div>
+                </div>
+            </div>
+        </a>
+    {% endfor %}
+    </div>
+    <div class="chat-window">
+        <div class="chat-item"id="recipient-name" style="padding: 10px; border-bottom: 1px solid var(--input-border);">
+            Chatting with: {{ recipient_name }}
+            
+        </div>
+        <div id="messages" style="flex-grow: 1; overflow-y: auto; padding: 15px; border-bottom: 1px solid #2a475e; background: #1b2838;">
+            {% for message in messages %}
+            <div class="message-bubble {% if message.sender_name == user.first_name %}sent{% else %}received{% endif %}">
+                <div class="message-header" style="display: flex; align-items: center; margin-bottom: 8px;">
+                    <img src="{{ asset_url(message.image_path) }}" 
+                         style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--highlight-color);" 
+                         alt="Profile Picture">
+                    <strong style="margin-left: 10px; color: var(--highlight-color);">{{ message.sender_name }}</strong>
+                </div>
+                <p style="color: var(--text-muted); margin: 8px 0; line-height: 1.4;">{{ message.content }}</p>
+                <small style="color: #8f98a0; display: block; text-align: right;">{{ message.timestamp }}</small>
+            </div>
+        {% endfor %}
+        </div>
+        <div style="display: flex;">
+            <input id="chat-input" type="text" placeholder="Type a message" style="flex-grow: 1; padding: 10px; border: none; border-top: 1px solid #ccc;">
+            <button type="submit" id="send-button" style="width: 15%; background-color: #007bff; color: white; border: none; cursor: pointer;">Send</button>
+        </div>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.0/socket.io.min.js"></script>
+<script type="text/javascript">
+    console.log('Initializing chat script...');
+    const socket = io.connect('http://' + document.domain + ':' + location.port);
+    console.log('Socket initialized:', socket);
+
+    let recipientId = JSON.parse('{{ recipient_id|tojson }}');
+    console.log('Recipient ID:', recipientId);
+
+    // Function to add a message to the chat window
+    function addMessageToChatWindow(username, message, timestamp, imagePath) {
+        const messageDisplay = document.getElementById('messages');
+        const messageElement = document.createElement('div');
+        messageElement.style.display = 'flex';
+        messageElement.style.marginBottom = '10px';
+        messageElement.innerHTML = `
+            <img src="${imagePath}" style="width: 50px; height: 50px;" alt="Profile Picture">
+            <div>
+                <strong>${username}:</strong> 
+                <p>${message}</p>
+                <small>${timestamp}</small>
+            </div>
+        `;
+        messageDisplay.appendChild(messageElement);
+        messageDisplay.scrollTop = messageDisplay.scrollHeight; // Scroll to the bottom
+    }
+
+    // Send a message when the button is clicked
+    document.getElementById('send-button').onclick = function() {
+    const message = document.getElementById('chat-input').value;
+    if (message.trim()) {
+        const currentTime = new Date().toLocaleString();
+        const userImagePath = "{{ asset_url(user.image_path) }}";
+
+        // Emit the message to the server
+        socket.emit('message', {
+            message: message,
+            room: recipientId,
+            content: message,
+            username: '{{ user.first_name|escape }}',
+            receiver_id: recipientId,  // Ensure receiver_id is passed correctly
+            image_path: userImagePath
+        });
+
+        // Display the message instantly in the chat window
+        addMessageToChatWindow('{{ user.first_name|escape }}', message, currentTime, userImagePath);
+
+        document.getElementById('chat-input').value = ''; // Clear input
+    }
+};
+
+    // Listen for incoming messages from other users and update the chat window
+    socket.on('message', function(data) {
+        console.log('Received message:', data);
+        if (data && data.message) {
+            // Display incoming message
+            addMessageToChatWindow(data.username, data.message, new Date().toLocaleString(), data.image_path);
+        } else {
+            console.error('Invalid data received:', data);
+        }
+    });
+</script>
+ <script>
+function addMessageToChatWindow(username, message, timestamp, imagePath) {
+    const messageDisplay = document.getElementById('messages');
+    const messageElement = document.createElement('div');
+    const isSender = username === '{{ user.first_name|escape }}';
+    
+    messageElement.className = `message-bubble ${isSender ? 'sent' : 'received'}`;
+    messageElement.style.background = isSender ? '#2f89bc' : '#2a475e';
+    messageElement.style.borderRadius = '12px';
+    messageElement.style.padding = '12px';
+    
+    messageElement.innerHTML = `
+        <div class="message-header" style="display: flex; align-items: center; margin-bottom: 8px;">
+            <img src="${imagePath}" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #66c0f4;" alt="Profile Picture">
+            <strong style="margin-left: 10px; color: #66c0f4;">${username}</strong>
+        </div>
+        <p style="color: #acb2b8; margin: 8px 0; line-height: 1.4;">${message}</p>
+        <small style="color: #8f98a0; display: block; text-align: right;">${timestamp}</small>
+    `;
+    
+    messageDisplay.appendChild(messageElement);
+    messageDisplay.scrollTop = messageDisplay.scrollHeight;
+}
+ </script>
+
+{% endblock %}
+

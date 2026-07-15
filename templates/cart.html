@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+
+{% block title %}Cart | GameBox{% endblock %}
+
+{% block content %}
+<style>
+    /* General Colors */
+    :root {
+        --background-dark: #1e1b29; /* Dark purple/gray background */
+        --accent-pink: #ff0080; /* Bright neon pink */
+        --accent-cyan: #00d6d6; /* Neon cyan */
+        --text-light: #ffffff; /* Bright white text */
+        --text-muted: #b0a9c5; /* Muted text */
+        --button-hover: #3a334a; /* Button hover background */
+        --input-background: #2a2438; /* Input fields background */
+        --input-border: #6c567b; /* Input fields border */
+        --card-border: #5a4a6d; /* Card border color */
+        --highlight-color: #00e1e1; /* Cyan highlight color */
+        --price-green: #a4d007; /* Price color remains the same */
+        --button-blue: linear-gradient(to right, #e05252, #a83232); /* Reddish gradient */
+        --button-hover: linear-gradient(to right, #a83232, #e05252); /* Inverted reddish gradient for hover effect */
+        --border-color: #6a5151; /* Steam-hover for borders */
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        color: var(--text-light);
+        background: var(--background-dark);
+    }
+
+    .cart-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 20px;
+        background: var(--input-background);
+        border-radius: 3px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .cart-header {
+        padding: 15px;
+        background: linear-gradient(to right, var(--input-background), transparent);
+        border-radius: 3px;
+        margin-bottom: 20px;
+    }
+
+    h2 {
+        font-size: 24px;
+        color: var(--accent-cyan);
+        margin: 0;
+        padding-left: 10px;
+        border-left: 4px solid var(--highlight-color);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+        margin-bottom: 20px;
+    }
+
+    table thead {
+        background: var(--input-background);
+    }
+
+    table th {
+        padding: 15px;
+        text-align: left;
+        color: var(--text-muted);
+        font-weight: normal;
+        font-size: 14px;
+    }
+
+    table td {
+        padding: 15px;
+        background: var(--input-background);
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    table tr td:first-child {
+        border-left: 1px solid var(--border-color);
+        border-top-left-radius: 3px;
+        border-bottom-left-radius: 3px;
+    }
+
+    table tr td:last-child {
+        border-right: 1px solid var(--border-color);
+        border-top-right-radius: 3px;
+        border-bottom-right-radius: 3px;
+    }
+
+    table td img {
+        width: 120px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 3px;
+    }
+
+    /* Custom Checkbox Styling */
+    .product-checkbox {
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--accent-cyan);
+        border-radius: 3px;
+        background: var(--input-background);
+        cursor: pointer;
+        position: relative;
+    }
+
+    .product-checkbox:checked {
+        background: var(--accent-cyan);
+    }
+
+    .product-checkbox:checked::after {
+        content: '✓';
+        position: absolute;
+        color: white;
+        font-size: 14px;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .quantity-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .quantity-form input[type="number"] {
+        width: 60px;
+        padding: 8px;
+        background: var(--input-background);
+        border: 1px solid var(--input-border);
+        border-radius: 3px;
+        color: var(--text-light);
+        text-align: center;
+    }
+
+    .quantity-form input[type="number"]:focus {
+        outline: none;
+        border-color: var(--accent-cyan);
+    }
+
+    .quantity-form button {
+        background: var(--button-blue);
+        color: white;
+        border: none;
+        border-radius: 3px;
+        padding: 5px 10px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .quantity-form button:hover {
+        background: var(--button-hover);
+    }
+
+    .checkout-container {
+        text-align: right;
+        margin-top: 30px;
+        padding: 20px;
+        background: var(--input-background);
+        border-radius: 3px;
+    }
+
+    #checkout_button {
+        padding: 12px 24px;
+        background: var(--button-blue);
+        color: white;
+        border: none;
+        border-radius: 2px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    #checkout_button:hover {
+        background: var(--button-hover);
+    }
+
+    /* Price Styling */
+    td:nth-child(4), /* Price column */
+    td:nth-child(6) /* Total column */ {
+        color: var(--price-green);
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .cart-container {
+            margin: 15px;
+            padding: 10px;
+        }
+
+        table th, table td {
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        table td img {
+            width: 80px;
+            height: 40px;
+        }
+
+        .quantity-form input[type="number"] {
+            width: 50px;
+            padding: 5px;
+        }
+
+        #checkout_button {
+            width: 100%;
+            padding: 10px;
+        }
+
+        table, thead, tbody, th, td, tr {
+            display: block;
+        }
+
+        thead tr {
+            display: none;
+        }
+
+        tbody tr {
+            margin-bottom: 15px;
+        }
+
+        td {
+            text-align: right;
+            padding-left: 50%;
+            position: relative;
+        }
+
+        td:before {
+            content: attr(data-label);
+            position: absolute;
+            left: 0;
+            width: 50%;
+            padding-left: 15px;
+            font-weight: bold;
+            text-align: left;
+        }
+    }
+
+    /* Additional Steam-like Hover Effects */
+    tr:hover td {
+        background: var(--input-background);
+        filter: brightness(1.2);
+    }
+
+    .product-name {
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .product-name:hover {
+        color: var(--accent-cyan);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-start;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.2s ease;
+        min-width: 80px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(to bottom, #2a475e 5%, #1b2838 95%);
+        color: white;
+    }
+
+    .btn-danger {
+        background: linear-gradient(to bottom, #883333 5%, #662222 95%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(to bottom, #3d6a8a 5%, #2a475e 95%);
+    }
+
+    .btn-danger:hover {
+        background: linear-gradient(to bottom, #a64444 5%, #883333 95%);
+    }
+
+    @media (max-width: 768px) {
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="cart-container">
+    <div class="cart-header">
+        <h2>YOUR SHOPPING CART</h2>
+    </div>
+    <form id="cart_form" method="POST" action="{{ url_for('checkout') }}">
+        <table>
+            <thead>
+                <tr>
+                    <th>SELECT</th>
+                    <th>PRODUCT</th>
+                    <th>IMAGE</th>
+                    <th>PRICE</th>
+                    <th>QUANTITY</th>
+                    <th>TOTAL</th>
+                    <th>ACTION</th> <!-- Add a new column for the action buttons -->
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td data-label="SELECT">
+                        <input type="checkbox" class="product-checkbox" name="selected_products" value="{{ item.id }}" data-total="{{ item.total_price }}">
+                    </td>
+                    <td data-label="PRODUCT">
+                        <a href="{{ url_for('product_detail', product_id=item.id) }}" class="product-name">
+                            {{ item.product_name }}
+                        </a>
+                    </td>
+                    <td data-label="IMAGE">
+                        <img src="{{ asset_url(item.product_picture) }}" alt="{{ item.product_name }}">
+                    </td>
+                    <td data-label="PRICE">${{ item.current_price }}</td>
+                    <td data-label="QUANTITY">
+                        <div class="quantity-form">
+                            <button type="button" class="quantity-decrease" data-id="{{ item.id }}">-</button>
+                            <input type="number" 
+                            name="quantity[{{ item.id }}]" 
+                            value="{{ item.quantity }}" 
+                            min="1" 
+                            max="{{ item.in_stock }}"
+                            data-price="{{ item.current_price }}" 
+                            class="quantity-input" 
+                            data-product-id="{{ item.id }}"
+                            data-max-stock="{{ item.in_stock }}">
+                            <button type="button" class="quantity-increase" data-id="{{ item.id }}">+</button>
+                        </div>
+                    </td>
+                    <td data-label="TOTAL" class="total-price">${{ item.total_price }}</td>
+                    <td data-label="ACTION">
+                        <div class="action-buttons">
+                            <form action="{{ url_for('remove_from_cart', product_id=item.id) }}" method="post" class="update-form">
+                                <button type="submit" class="btn btn-primary"></button>
+                            </form>
+                            <form action="{{ url_for('update_cart', product_id=item.id) }}" method="post" class="update-form">
+                                <!-- Add hidden input to capture the current quantity -->
+                                <input type="hidden" name="quantity[{{ item.id }}]" value="{{ item.quantity }}" class="quantity-hidden-input">
+                                <button type="submit" class="btn btn-primary">Update</button>
+                            </form>
+                            <form action="{{ url_for('remove_from_cart', product_id=item.id) }}" method="post">
+                                <button type="submit" class="btn btn-danger">Remove</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="checkout-container">
+            <button type="submit" id="checkout_button">PURCHASE FOR MYSELF</button>
+        </div>
+    </form>
+</div>
+<div class="stock-error" style="display: none; color: #ff4444; font-size: 12px; margin-top: 5px;">
+    Exceeds available stock
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const quantityInputs = document.querySelectorAll('.quantity-input');
+        const updateTotalPrice = (input) => {
+            const price = parseFloat(input.getAttribute('data-price'));
+            const quantity = parseInt(input.value);
+            const totalPriceElement = input.closest('tr').querySelector('.total-price');
+            const totalPrice = (price * quantity).toFixed(2);
+            totalPriceElement.textContent = `$${totalPrice}`;
+        };
+
+        quantityInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                updateTotalPrice(this);
+            });
+        });
+
+        const decreaseButtons = document.querySelectorAll('.quantity-decrease');
+        const increaseButtons = document.querySelectorAll('.quantity-increase');
+
+        decreaseButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const input = this.nextElementSibling;
+                if (input.value > 1) {
+                    input.value = parseInt(input.value) - 1;
+                    input.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+
+        increaseButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const input = this.previousElementSibling;
+                input.value = parseInt(input.value) + 1;
+                input.dispatchEvent(new Event('change'));
+            });
+        });
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const quantityInputs = document.querySelectorAll('.quantity-input');
+        
+        const updateTotalPrice = (input) => {
+            const price = parseFloat(input.getAttribute('data-price'));
+            const quantity = parseInt(input.value);
+            const totalPriceElement = input.closest('tr').querySelector('.total-price');
+            const totalPrice = (price * quantity).toFixed(2);
+            totalPriceElement.textContent = `$${totalPrice}`;
+            
+            // Update hidden input before form submission
+            const productId = input.getAttribute('data-product-id');
+            const hiddenInput = input.closest('tr').querySelector('.quantity-hidden-input');
+            if (hiddenInput) {
+                hiddenInput.value = quantity;
+            }
+        };
+    
+        // Update hidden input value before form submission
+        document.querySelectorAll('.update-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                const row = this.closest('tr');
+                const quantityInput = row.querySelector('.quantity-input');
+                const hiddenInput = this.querySelector('.quantity-hidden-input');
+                hiddenInput.value = quantityInput.value;
+            });
+        });
+    
+        quantityInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                updateTotalPrice(this);
+            });
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %} Terms {% endblock %}
+
+{% block content %}
+<style>
+body {
+    color: #c6d4df;
+
+}
+
+.terms-container {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+h1 {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 300;
+    border-bottom: 1px solid #366179;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.last-updated {
+    color: #7193a6;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.terms-intro {
+    background: linear-gradient(to right, #17202f, #1b2838);
+    padding: 20px;
+    border-radius: 3px;
+    margin-bottom: 30px;
+    border: 1px solid #366179;
+}
+
+ol {
+    counter-reset: terms-counter;
+    list-style: none;
+    padding: 0;
+}
+
+ol li {
+    position: relative;
+    background: linear-gradient(to bottom, #17202f, #1b2838);
+    margin-bottom: 20px;
+    padding: 20px;
+    border-radius: 3px;
+    border: 1px solid #366179;
+    transition: background 0.2s ease;
+}
+
+ol li:hover {
+    background: linear-gradient(to bottom, #193147, #1b2838);
+}
+
+ol li::before {
+    counter-increment: terms-counter;
+    content: counter(terms-counter);
+    position: absolute;
+    left: -40px;
+    top: 20px;
+    width: 30px;
+    height: 30px;
+    background: #366179;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+li strong {
+    color: #66c0f4;
+    display: block;
+    font-size: 18px;
+    margin-bottom: 10px;
+    font-weight: normal;
+}
+
+li ul {
+    margin-top: 15px;
+    padding-left: 20px;
+}
+
+li ul li {
+    border: none;
+    background: none;
+    padding: 5px 0;
+    margin-bottom: 5px;
+}
+
+li ul li::before {
+    content: "•";
+    color: #66c0f4;
+    position: absolute;
+    left: 0;
+    background: none;
+}
+
+.contact-section {
+    background: linear-gradient(to right, #17202f, #1b2838);
+    padding: 20px;
+    border-radius: 3px;
+    margin-top: 40px;
+    border: 1px solid #366179;
+}
+
+h4 {
+    color: #66c0f4;
+    font-size: 18px;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+.contact-section p {
+    color: #c6d4df;
+    line-height: 1.8;
+}
+
+@media (max-width: 768px) {
+    .terms-container {
+        padding: 15px;
+    }
+
+    ol li::before {
+        left: -30px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+}
+</style>
+
+<div class="terms-container">
+    <h1>GameBox Terms of Service</h1>
+    <div class="last-updated">Last Updated: [Date]</div>
+    
+    <div class="terms-intro">
+        <p>Welcome to GameBox! These Terms of Service ("Terms") govern your use of our website and services (collectively, "Services"). By accessing or using GameBox, you agree to be bound by these Terms. If you do not agree with these Terms, please do not use our Services.</p>
+    </div>
+
+    <ol>
+        <li>
+            <strong>Acceptance of Terms</strong>
+            <p>By accessing or using the GameBox website, you confirm that you are at least 18 years old or have the consent of a parent or guardian. If you are using the Services on behalf of an organization, you represent that you have the authority to bind that organization to these Terms.</p>
+        </li>
+        <li>
+            <strong>Use of Services</strong>
+            <p>GameBox provides a platform for purchasing physical games. You agree to use the Services only for lawful purposes and in accordance with these Terms.</p>
+        </li>
+        <li>
+            <strong>Account Registration</strong>
+            <p>To access certain features of the Services, you may be required to create an account. You agree to:</p>
+            <ul>
+                <li>Provide accurate, current, and complete information during registration</li>
+                <li>Maintain the security of your password and account</li>
+                <li>Notify us immediately of any unauthorized use of your account</li>
+                <li>Take responsibility for all activities that occur under your account</li>
+            </ul>
+        </li>
+    </ol>
+
+    <div class="contact-section">
+        <h4>Contact Us</h4>
+        <p>
+            GameBox<br>
+            noreplyegamebox@<br>
+            09459959557<br>
+            Los Angeles, California
+        </p>
+    </div>
+</div>
+{% endblock %}

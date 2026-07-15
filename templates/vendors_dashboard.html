@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+{% block title %}Vendor Dashboard | GameBox{% endblock %}
+{% block content %}
+
+<style>
+    :root {
+        --bg-dark: #3b2f2f; /* Deep dark brown */
+        --bg-darker: #2e2626; /* Even darker brown */
+        --panel-bg: rgba(46, 38, 38, 0.9); /* Very dark brown with transparency */
+        --text-light: #d1bfa7; /* Slightly darker tan for text */
+        --text-gray: #604e4e; /* Dark muted brown for less prominent text */
+        --accent-blue: #a78b7b; /* Muted dark beige-brown for accents */
+        --accent-green: #a78b7b; /* Muted dark beige-brown for consistency */
+        --hover-blue: #4e3f3f; /* Deep warm brown for hover effects */
+        --status-pending: #a78b7b; /* Muted dark tan for pending status */
+        --status-confirmed: #a78b7b; /* Consistent muted dark tan for confirmed */
+        --status-shipped: #a78b7b; /* Same muted dark tan for shipped */
+        --status-delivered: #7a625e; /* Dark muted green-brown for delivered */
+        --status-cancelled: #8c4f4f; /* Dark muted red-brown for cancelled */
+    }
+
+
+input#searchProducts.search-input {
+    background: #2e2626; /* Dark brown background */
+    color: #b17a3b; /* Text color for user input */
+    padding: 8px 12px; /* Retain existing padding */
+}
+
+/* Styling the placeholder text */
+input#searchProducts.search-input::placeholder {
+    color: #b17a3b; /* Vibrant brown color for placeholder text */
+    opacity: 1; /* Ensure full opacity */
+}
+
+input#searchOrders.search-input {
+    background: #2e2626; /* Dark brown background */
+    color: #b17a3b; /* Text color for user input */
+    padding: 8px 12px; /* Retain existing padding */
+}
+
+/* Styling the placeholder text */
+input#searchOrders.search-input::placeholder {
+    color: #b17a3b; /* Vibrant brown color for placeholder text */
+    opacity: 1; /* Ensure full opacity */
+}
+
+.dashboard-container {
+    background: var(--bg-dark);
+    color: var(--text-light);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: var(--panel-bg);
+    border-radius: 4px;
+}
+
+.dashboard-header h1 {
+    color: var(--accent-blue);
+    font-size: 24px;
+    margin: 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: var(--panel-bg);
+    padding: 20px;
+    border-radius: 4px;
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--accent-green);
+    margin: 10px 0;
+}
+
+.stat-label {
+    color: var(--text-gray);
+    font-size: 14px;
+}
+
+.chart-container {
+    background: var(--panel-bg);
+    padding: 20px;
+    border-radius: 4px;
+    margin-bottom: 30px;
+}
+
+.products-table {
+    background: var(--panel-bg);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.table-header {
+    background: var(--bg-darker);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.table-header h3 {
+    color: var(--accent-blue);
+    margin: 0;
+}
+
+.table-content {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-content th,
+.table-content td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.table-content th {
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--text-gray);
+    font-weight: normal;
+}
+
+.table-content tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.product-image {
+    width: 60px;
+    height: 60px;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.status-badge {
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-pending { background: var(--status-pending); color: #000; }
+.status-confirmed { background: var(--status-confirmed); }
+.status-shipped { background: var(--status-shipped); }
+.status-delivered { background: var(--status-delivered); }
+.status-cancelled { background: var(--status-cancelled); }
+
+.status-select {
+    background: var(--bg-darker);
+    color: var(--text-light);
+    border: 1px solid var(--text-gray);
+    padding: 8px;
+    border-radius: 4px;
+    width: 100%;
+    margin-bottom: 5px;
+}
+
+.update-btn {
+    background: var(--accent-blue);
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+}
+
+.update-btn:hover {
+    background: var(--hover-blue);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-gray);
+}
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.search-input {
+    background: var(--bg-darker);
+    border: 1px solid var(--text-gray);
+    color: var(--text-light);
+    padding: 8px 12px;
+    border-radius: 4px;
+    flex-grow: 1;
+}
+
+.filter-select {
+    background: var(--bg-darker);
+    border: 1px solid var(--text-gray);
+    color: var(--text-light);
+    padding: 8px 12px;
+    border-radius: 4px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.pagination-btn {
+    background: var(--bg-darker);
+    border: 1px solid var(--text-gray);
+    color: var(--text-light);
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.pagination-btn.active {
+    background: var(--accent-blue);
+    border-color: var(--accent-blue);
+}
+.steam-dashboard {
+    flex: 1;
+    color: #c7d5e0;
+    padding: 2rem;
+}
+.dashboard-containers {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #1b2838;
+    padding: 2rem 0;
+    border-right: 1px solid #386581;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0 1rem;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: #c7d5e0;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-radius: 3px;
+    font-size: 0.9rem;
+}
+
+.nav-item:hover {
+    background: #386581;
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.nav-item.active {
+    background: #66c0f4;
+    color: #1b2838;
+}
+
+.nav-item i {
+    margin-right: 0.75rem;
+    width: 20px;
+    text-align: center;
+}
+
+.nav-item span {
+    opacity: 0.9;
+}
+
+.fade-in {
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+</style>
+<div class="dashboard-containers">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <nav class="sidebar-nav">
+            <a href="/add_product" class="nav-item fade-in" style="animation-delay: 0.1s">
+                <i class="fas fa-plus"></i>
+                <span>Add Product</span>
+            </a>
+            <a href="/your_products" class="nav-item fade-in" style="animation-delay: 0.2s">
+                <i class="fas fa-box"></i>
+                <span>Your Products</span>
+            </a>
+            <a href="/vendor_dashboard" class="nav-item fade-in active" style="animation-delay: 0.3s">
+                <i class="fas fa-chart-line"></i>
+                <span>Vendor Dashboard</span>
+            </a>
+            <a href="/vendor_dashproducts" class="nav-item fade-in" style="animation-delay: 0.4s">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Recent Orders</span>
+            </a>
+            <a href="/create_flash_sale" class="nav-item fade-in" style="animation-delay: 0.5s">
+                <i class="fas fa-bolt"></i>
+                <span>Create Flash Sale</span>
+            </a>
+            <a href="/seller/reviews" class="nav-item fade-in" style="animation-delay: 0.6s">
+                <i class="fas fa-star"></i>
+                <span>Seller Reviews</span>
+            </a>
+            <a href="/vendor_earnings" class="nav-item fade-in" style="animation-delay: 0.7s">
+                <i class="fas fa-dollar-sign"></i>
+                <span>Seller Earnings</span>
+            </a>
+            <a href="/bulk_upload" class="nav-item fade-in" style="animation-delay: 0.8s">
+                <i class="fas fa-file-upload"></i>
+                <span>CSV Uploads</span>
+            </a>
+        </nav>
+    </aside>
+<div class="steam-dashboard">
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Vendor Dashboard</h1>
+        <div id="dateRange"></div>
+    </div>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value">${{ sales_data.total_revenue or 0.00 }}</div>
+            <div id="revenueChart"></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Units Sold</div>
+            <div class="stat-value">{{ sales_data.total_units_sold or 0 }}</div>
+            <div id="unitsChart"></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active Products</div>
+            <div class="stat-value">{{ products|length }}</div>
+            <div id="productsChart"></div>
+        </div>
+    </div>
+
+    <div class="products-table">
+        <div class="table-header">
+            <h3>Your Products</h3>
+            <div class="search-bar">
+                <input type="text" id="searchProducts" class="search-input" placeholder="Search products...">
+                <select class="filter-select" id="stockFilter">
+                    <option value="all">All Stock</option>
+                    <option value="in">In Stock</option>
+                    <option value="out">Out of Stock</option>
+                </select>
+            </div>
+        </div>
+        
+        {% if products %}
+        <table class="table-content">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>ID</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="productsTableBody">
+                {% for product in products %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <img src="{{ asset_url(product.product_picture) }}" 
+                                 alt="{{ product.product_name }}" 
+                                 class="product-image">
+                            <span>{{ product.product_name }}</span>
+                        </div>
+                    </td>
+                    <td>{{ product.id }}</td>
+                    <td>${{ product.current_price }}</td>
+                    <td>
+                        <span class="status-badge {{ 'status-confirmed' if product.in_stock else 'status-cancelled' }}">
+                            {{ 'In Stock' if product.in_stock else 'Out of Stock' }}
+                        </span>
+                    </td>
+                    <td>
+                        <button type="submit" name="update_order" value="{{ product.id }}">
+                            Edit
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="pagination" id="productsPagination"></div>
+        {% else %}
+        <div class="empty-state">
+            <p>No products available.</p>
+            <button class="update-btn"><a href="/add_product">Add your first product</a></button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

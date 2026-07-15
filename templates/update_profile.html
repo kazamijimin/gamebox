@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+{% block title %}Update Profile | GameBox{% endblock %}
+{% block content %}
+<style>
+:root {
+        /* General Colors */
+        --background-dark: #1e1b29; /* Dark purple/gray background */
+        --accent-pink: #ff0080; /* Bright neon pink */
+        --accent-cyan: #00d6d6; /* Neon cyan */
+        --text-light: #ffffff; /* Bright white text */
+        --text-muted: #b0a9c5; /* Muted text */
+        --button-hover: #3a334a; /* Button hover background */
+        --input-background: #2a2438; /* Input fields background */
+        --input-border: #6c567b; /* Input fields border */
+        --card-border: #5a4a6d; /* Card border color */
+        --highlight-color: #00e1e1; /* Cyan highlight color */
+        --price-green: #a4d007; /* Price color remains the same */
+        --button-blue: linear-gradient(to bottom, #a9a8a7, #686866); /* Lighter blue gradient */
+        --button-hover: linear-gradient(to bottom, #706f6f, #40403f); /* Inverted lighter blue gradient for hover effect */
+        --border-color: #6a5151; /* Steam-hover for borders */
+    }
+
+.update-profile-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: var(--input-background);
+    color: var(--text-light);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.profile-header-image {
+    width: 64px;
+    height: 64px;
+    border-radius: 2px;
+    object-fit: cover;
+}
+
+.profile-header-text h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: white;
+}
+
+.profile-header-text span {
+    color: white;
+}
+
+.tabs {
+    margin-bottom: 1.5rem;
+}
+
+.tab-list {
+    display: flex;
+    gap: 1rem;
+    background: var(--steam-bg-light);
+    padding: 0.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.tab-trigger {
+    padding: 0.5rem 1rem;
+    color: #a9a8a7;
+    
+}
+
+.tab-trigger.active {
+    background: var(--background-dark);
+}
+
+.tab-content {
+    background: var(--background-dark);
+    padding: 1.5rem;
+    color: white;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+
+}
+
+.tab-content h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.tab-content p {
+    color: white;
+    margin-bottom: 1.5rem;
+}
+
+.avatar-previews {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.avatar-preview-large {
+    width: 184px;
+    height: 184px;
+    background: var(--steam-hover);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.avatar-preview-small {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.preview-sm {
+    width: 64px;
+    height: 64px;
+    background: var(--steam-hover);
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+.preview-xs {
+    width: 32px;
+    height: 32px;
+    background: var(--steam-hover);
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 0.5rem;
+    background: #4207414D;
+    border: 1px solid var(--steam-border);
+    color: var(--steam-text-primary);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.btn-submit {
+    background: linear-gradient(to bottom, var(--steam-bg-darker) 5%, var(--steam-hover) 95%);
+    color: var(--steam-text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-submit:hover {
+    background: linear-gradient(to bottom, var(--steam-bg-dark) 5%, var(--steam-border) 95%);
+}
+
+.avatar-preview-large img,
+.preview-sm img,
+.preview-xs img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.3s ease;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.steam-button {
+    padding: 12px 24px;
+    font-size: 15px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-submit {
+    background: var(--button-blue);
+    color: white;
+}
+
+.btn-submit:hover {
+    background: var(--button-hover);
+}
+
+.change-password-link {
+    background: var(--button-blue);
+    color: white;
+}
+
+.change-password-link:hover {
+    background: var(--button-hover);
+    color: white;
+}
+input[readonly] {
+        background-color: #44474a; /* Light gray background */
+        cursor: not-allowed; /* Not-allowed cursor */
+    }
+
+</style>
+
+<div class="update-profile-container">
+    <div class="profile-header">
+        <img class="profile-header-image" src="{{ asset_url((user.image_path if user.image_path else 'default.png')) }}" alt="Profile">
+        <div class="profile-header-text">
+            <h1>{{ user.username }}</h1>
+            <span>» Edit Profile</span>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab-list">
+            <button class="tab-trigger active" data-tab="general">General</button>
+            <button class="tab-trigger" data-tab="avatar">Profile</button>
+        </div>
+
+        <form method="POST" action="{{ url_for('update_profile') }}" enctype="multipart/form-data" id="profileForm">
+            <div class="tab-content" id="general-tab">
+                <h2>About</h2>
+                <p>Set your profile name and details. Providing additional information can help friends find you.</p>
+                
+                <div class="form-group">
+                    <label for="first_name">Full Name</label>
+                    <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}" placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" value="{{ user.username }}" placeholder="Enter your username">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" value="{{ user.email }}" placeholder="Enter your email" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" name="address" value="{{ user.address }}" placeholder="Enter your address">
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" name="bio" placeholder="Tell us about yourself">{{ user.bio }}</textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="steam-button btn-submit">Save Changes</button>
+                    <a href="{{ url_for('change_password') }}" class="steam-button change-password-link">Change Password</a>
+                </div>
+            </div>
+
+            <div class="tab-content" id="avatar-tab" style="display: none;">
+                <h2>Profile</h2>
+                <p>Choose your profile picture. Image should be square, at least 184px x 184px.</p>
+                
+                <div class="avatar-previews">
+                    <div>
+                        <div class="avatar-preview-large">
+                            <img id="profileImage" src="{{ asset_url((user.image_path if user.image_path else 'default.png')) }}" alt="Avatar preview">
+                        </div>
+                        <div class="avatar-preview-small">
+                            <div class="preview-sm">
+                                <img id="previewSm" src="{{ asset_url((user.image_path if user.image_path else 'default.png')) }}" alt="Small preview">
+                            </div>
+                            <div class="preview-xs">
+                                <img id="previewXs" src="{{ asset_url((user.image_path if user.image_path else 'default.png')) }}" alt="Tiny preview">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <input type="file" name="profile_picture" id="profilePicture" accept="image/*" style="display: none;">
+                        <button type="button" class="btn-submit" onclick="document.getElementById('profilePicture').click()">
+                            Upload your avatar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Tab switching logic
+    const tabTriggers = document.querySelectorAll('.tab-trigger');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabTriggers.forEach(trigger => {
+        trigger.addEventListener('click', () => {
+            const tabId = trigger.dataset.tab;
+            
+            tabTriggers.forEach(t => t.classList.remove('active'));
+            trigger.classList.add('active');
+            
+            tabContents.forEach(content => {
+                content.style.display = content.id === `${tabId}-tab` ? 'block' : 'none';
+            });
+        });
+    });
+
+    const profilePicture = document.getElementById('profilePicture');
+    const profileImage = document.getElementById('profileImage');
+    const previewSm = document.getElementById('previewSm');
+    const previewXs = document.getElementById('previewXs');
+    
+    function updatePreviews(src) {
+        [profileImage, previewSm, previewXs].forEach(img => {
+            img.src = src;
+            // Add fade in effect
+            img.style.opacity = '0';
+            img.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => img.style.opacity = '1', 100);
+        });
+    }
+
+    function validateImage(file) {
+        return new Promise((resolve, reject) => {
+            if (!file.type.startsWith('image/')) {
+                reject('Please select an image file');
+                return;
+            }
+            
+            if (file.size > 5 * 1024 * 1024) {
+                reject('File size should not exceed 5MB');
+                return;
+            }
+
+            const img = new Image();
+            img.onload = function() {
+                if (this.width < 184 || this.height < 184) {
+                    reject('Image dimensions should be at least 184x184 pixels');
+                    return;
+                }
+                resolve();
+            };
+            img.onerror = () => reject('Invalid image file');
+            
+            const reader = new FileReader();
+            reader.onload = (e) => img.src = e.target.result;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    profilePicture.addEventListener('change', async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        try {
+            // Show loading state
+            [profileImage, previewSm, previewXs].forEach(img => {
+                img.style.opacity = '0.5';
+            });
+
+            await validateImage(file);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                updatePreviews(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        } catch (error) {
+            // Reset file input
+            e.target.value = '';
+            alert(error);
+            // Reset opacity
+            [profileImage, previewSm, previewXs].forEach(img => {
+                img.style.opacity = '1';
+            });
+        }
+    });
+
+    // Form validation
+    const form = document.getElementById('profileForm');
+    form.addEventListener('submit', function(e) {
+        const firstName = document.getElementById('first_name').value.trim();
+        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('email').value.trim();
+        
+        if (!firstName || !username || !email) {
+            e.preventDefault();
+            alert('Please fill in all required fields');
+            return;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            e.preventDefault();
+            alert('Please enter a valid email address');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

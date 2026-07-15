@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %} Products | GameBox {% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-bg: #1e1e2f;
+        --secondary-bg: #2d2d3c;
+        --highlight-color: #20c997;
+        --border-color: #3a3a4e;
+        --text-color: #d6d6e0;
+        --subtext-color: #a0a0b0;
+        --button-bg: #2065d1;
+        --button-hover-bg: #1a50a8;
+        --price-color: #f0e68c;
+        --discount-color: #ff6b6b;
+    }
+
+    body {
+        font-family: "Arial", sans-serif;
+        background-color: var(--primary-bg);
+        color: var(--text-color);
+        margin: 0;
+        padding: 0;
+    }
+
+    .product-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .product {
+        background-color: var(--secondary-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .product:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.6);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background-color: var(--primary-bg);
+    }
+
+    .product-info {
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+
+    .product-name {
+        font-size: 18px;
+        margin: 0 0 10px;
+        color: var(--text-color);
+    }
+
+    .product-description {
+        font-size: 14px;
+        margin-bottom: 15px;
+        color: var(--subtext-color);
+        line-height: 1.6;
+    }
+
+    .product-tags {
+        font-size: 12px;
+        color: var(--highlight-color);
+        margin-bottom: auto;
+    }
+
+    .product-price {
+        text-align: right;
+    }
+
+    .current-price {
+        font-size: 16px;
+        color: var(--price-color);
+        font-weight: bold;
+    }
+
+    .previous-price {
+        font-size: 12px;
+        text-decoration: line-through;
+        color: var(--discount-color);
+    }
+
+    .update-link {
+        font-size: 14px;
+        padding: 10px 15px;
+        background-color:  #a9a8a7;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 4px;
+        display: inline-block;
+        align-self: flex-start;
+        transition: background-color 0.3s ease;
+        position: absolute;
+        bottom: 15px;
+        left: 15px;
+        background: linear-gradient(to bottom, #a9a8a7, #686866);
+    }
+
+    .update-link:hover {
+        background-color: var(--button-hover-bg);
+    }
+
+    .product {
+        position: relative;
+    }
+</style>
+
+<div class="product-container">
+    {% for product in products %}
+    <div class="product">
+        <img class="product-image" src="{{ asset_url(product.product_picture) }}" alt="{{ product.product_name }}">
+        <div class="product-info">
+            <h2 class="product-name">{{ product.product_name }}</h2>
+            <p class="product-description">{{ product.description }}</p>
+            <p class="product-tags">
+                {% if product.in_stock > 0 %}In Stock{% else %}Out of Stock{% endif %}
+                {% if product.flash_sale %}, Flash Sale{% endif %}
+            </p>
+        </div>
+        <a href="{{ url_for('update_product', product_id=product.id) }}" class="update-link">Update Product</a>
+        <div class="product-price">
+            <p class="current-price">{{ product.current_price }} PHP</p>
+            {% if product.previous_price %}
+            <p class="previous-price">{{ product.previous_price }} PHP</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

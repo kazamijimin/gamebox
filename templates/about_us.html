@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+:root {
+    --steam-dark: #1e1b29;
+    --steam-gray: rgba(66, 7, 65, 0.3);
+    --steam-blue: #00d6d6;
+    --steam-hover: rgba(66, 7, 65, 0.3);
+}
+
+.about-container {
+    background: var(--steam-dark);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.hero-section {
+    height: 100vh;
+    background: linear-gradient(rgba(23, 26, 33, 0.8), rgba(23, 26, 33, 0.9)),
+                url('{{ asset_url("hero-bg.jpg") }}');
+    background-size: cover;
+    background-attachment: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.hero-content {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 1s forwards;
+}
+
+.hero-title {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: var(--steam-blue);
+}
+
+.stats-section {
+    padding: 4rem 0;
+    background: var(--steam-gray);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.stat-card {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 2rem;
+    border-radius: 4px;
+    text-align: center;
+    transform: translateY(50px);
+    opacity: 0;
+    transition: all 0.5s ease;
+}
+
+.stat-card.visible {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.stat-number {
+    font-size: 3rem;
+    color: var(--steam-blue);
+    margin-bottom: 1rem;
+}
+
+/* Updated Team Section Styles */
+.team-section {
+    padding: 4rem 0;
+    background: var(--steam-dark);
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.team-card {
+    background: var(--steam-gray);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+}
+
+.team-card:hover {
+    transform: translateY(-10px);
+}
+
+.team-cover {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    background-size: cover;
+    background-position: center;
+}
+
+.team-profile {
+    position: relative;
+    margin-top: -75px;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.team-profile-img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 5px solid var(--steam-gray);
+    object-fit: cover;
+    margin: 0 auto;
+}
+
+.team-info {
+    padding: 1rem 1.5rem 2rem;
+    text-align: center;
+}
+
+.team-name {
+    color: var(--steam-blue);
+    font-size: 1.5rem;
+    margin: 1rem 0 0.5rem;
+}
+
+.team-role {
+    color: #8f98a0;
+    font-size: 1rem;
+}
+
+.timeline-section {
+    padding: 4rem 0;
+    background: var(--steam-gray);
+}
+
+.timeline {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    position: relative;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 2px;
+    height: 100%;
+    background: var(--steam-blue);
+}
+
+.timeline-item {
+    margin: 2rem 0;
+    position: relative;
+    width: 50%;
+    opacity: 0;
+    transition: all 0.5s ease;
+}
+
+.timeline-item.visible {
+    opacity: 1;
+}
+
+.timeline-item:nth-child(odd) {
+    left: 0;
+    padding-right: 2rem;
+}
+
+.timeline-item:nth-child(even) {
+    left: 50%;
+    padding-left: 2rem;
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .timeline::before {
+        left: 0;
+    }
+    
+    .timeline-item {
+        width: 100%;
+        padding-left: 2rem !important;
+    }
+    
+    .timeline-item:nth-child(even) {
+        left: 0;
+    }
+}
+</style>
+
+<div class="about-container">
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Welcome to GameBox</h1>
+            <p>Your Ultimate Gaming Destination</p>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" data-target="{{ stats.active_users }}">0</div>
+                <p>Active Users</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="{{ stats.total_games }}">0</div>
+                <p>Games Available</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="{{ stats.satisfaction }}">0</div>
+                <p>Customer Satisfaction %</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="team-section">
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-cover" style="background-image: url('/static/picture/nickn.jpg')"></div>
+                <div class="team-profile">
+                    <img src="/static/picture/nick.jpg" alt="Nick" class="team-profile-img">
+                </div>
+                <div class="team-info">
+                    <h3 class="team-name">Nick Narry S. Mendoza</h3>
+                    <p class="team-role">Founder & CEO</p>
+                </div>
+            </div>
+
+            <div class="team-card">
+                <div class="team-cover" style="background-image: url('/static/picture/jericke.jpg')"></div>
+                <div class="team-profile">
+                    <img src="/static/picture/jerick.jpg" alt="Jerick" class="team-profile-img">
+                </div>
+                <div class="team-info">
+                    <h3 class="team-name">Jerick E. Mendez</h3>
+                    <p class="team-role">Founder & CEO</p>
+                </div>
+            </div>
+
+            <div class="team-card">
+                <div class="team-cover" style="background-image: url('/static/picture/jaypee.jpg')"></div>
+                <div class="team-profile">
+                    <img src="/static/picture/jaypeee.jpg" alt="Jaypee" class="team-profile-img">
+                </div>
+                <div class="team-info">
+                    <h3 class="team-name">Jaypee E. Javier</h3>
+                    <p class="team-role">Founder & CEO</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="timeline-section">
+        <div class="timeline">
+            <div class="timeline-item">
+                <h3>2024</h3>
+                <p>GameBox was founded</p>
+            </div>
+            <div class="timeline-item">
+                <h3>2024</h3>
+                <p>Reached 100,000 users</p>
+            </div>
+            <div class="timeline-item">
+                <h3>2024</h3>
+                <p>Expanded to global markets</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Animate statistics
+    const stats = document.querySelectorAll('.stat-number');
+    
+    const animateStats = () => {
+        stats.forEach(stat => {
+            const target = parseInt(stat.getAttribute('data-target'));
+            const duration = 2000; // 2 seconds
+            const increment = target / (duration / 16);
+            let current = 0;
+
+            const updateStat = () => {
+                if (current < target) {
+                    current += increment;
+                    stat.textContent = Math.round(current);
+                    requestAnimationFrame(updateStat);
+                } else {
+                    stat.textContent = target;
+                }
+            };
+
+            updateStat();
+        });
+    };
+
+    // Intersection Observer for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                if (entry.target.classList.contains('stat-card')) {
+                    animateStats();
+                }
+            }
+        });
+    }, { threshold: 0.1 });
+
+    // Observe elements
+    document.querySelectorAll('.stat-card, .timeline-item').forEach(el => {
+        observer.observe(el);
+    });
+
+    // Parallax effect for hero section
+    window.addEventListener('scroll', () => {
+        const heroSection = document.querySelector('.hero-section');
+        const scrolled = window.pageYOffset;
+        heroSection.style.backgroundPositionY = `${scrolled * 0.5}px`;
+    });
+});
+</script>
+
+{% endblock %}

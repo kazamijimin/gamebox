@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %} Change Password | GameBox {% endblock %}
+{% block content %}
+<style>
+    :root {
+        /* General Colors */
+        --background-dark: #1e1b29; /* Dark purple/gray background */
+        --accent-pink: #ff0080; /* Bright neon pink */
+        --accent-cyan: #00d6d6; /* Neon cyan */
+        --text-light: #ffffff; /* Bright white text */
+        --text-muted: #b0a9c5; /* Muted text */
+        --button-hover: #3a334a; /* Button hover background */
+        --input-background: #2a2438; /* Input fields background */
+        --input-border: #6c567b; /* Input fields border */
+        --card-border: #5a4a6d; /* Card border color */
+        --highlight-color: #00e1e1; /* Cyan highlight color */
+        --success-color: #28a745; /* Success state */
+        --error-color: #cc0000; /* Error or delete button */
+    }
+
+    .change-password-container {
+        margin: 20px auto;
+        padding: 24px;
+        background: var(--background-dark);
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        border-radius: 4px;
+        max-width: 1000px;
+        color: var(--text-light);
+    }
+
+    .change-password-container h2 {
+        color: var(--text-light);
+        font-size: 24px;
+        margin-bottom: 24px;
+        text-align: left;
+        font-weight: 300;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+
+    .form-group input[type="password"] {
+        width: 100%;
+        padding: 10px;
+        background-color: var(--input-background);
+        border: 1px solid var(--input-border);
+        color: var(--text-light);
+        border-radius: 2px;
+        font-size: 14px;
+    }
+
+    .form-group input[type="password"]:focus {
+        outline: none;
+        border-color: var(--highlight-color);
+        box-shadow: 0 0 3px var(--highlight-color);
+    }
+
+    .submit-button {
+        margin-top: 24px;
+        text-align: left;
+    }
+
+    .btn-primary {
+        background: linear-gradient(to bottom, #a9a8a7, #686866);
+        border: none;
+        padding: 12px 24px;
+        color: white;
+        font-size: 16px;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(to bottom, #706f6f, #40403f);
+    }
+
+    /* Error state */
+    .form-group input[type="password"].error {
+        border-color: var(--error-color);
+    }
+
+    /* Success state */
+    .form-group input[type="password"].success {
+        border-color: var(--success-color);
+    }
+</style>
+
+<div class="change-password-container">
+    <h2>Change Password</h2>
+    
+    <form method="POST" action="{{ url_for('change_password') }}">
+        <div class="form-group">
+            <label for="current_password">CURRENT PASSWORD</label>
+            <input type="password" id="current_password" name="current_password" required>
+        </div>
+
+        <div class="form-group">
+            <label for="new_password">NEW PASSWORD</label>
+            <input type="password" id="new_password" name="new_password" required>
+        </div>
+
+        <div class="form-group">
+            <label for="confirm_password">CONFIRM NEW PASSWORD</label>
+            <input type="password" id="confirm_password" name="confirm_password" required>
+        </div>
+        
+        <div class="submit-button">
+            <button type="submit" class="btn btn-primary">Change Password</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

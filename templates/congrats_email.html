@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Verification - GameBox</title>
+    <style>
+        :root {
+            --primary-violet: #5E3C58;
+            --secondary-violet: #8A4FFF;
+            --background-violet: #2A1B2E;
+            --text-color: #E6E6E6;
+            --accent-color: #BB86FC;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-violet);
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background-color: var(--primary-violet);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 2px solid var(--secondary-violet);
+        }
+
+        .logo {
+            width: 180px;
+            margin-bottom: 25px;
+            filter: drop-shadow(0 0 10px var(--accent-color));
+        }
+
+        h1 {
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(187, 134, 252, 0.5);
+        }
+
+        .message {
+            font-size: 16px;
+            color: var(--text-color);
+            line-height: 1.8;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 15px 30px;
+            font-size: 18px;
+            color: var(--background-violet);
+            background-color: var(--accent-color);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(187, 134, 252, 0.5);
+        }
+
+        .button:hover {
+            background-color: var(--secondary-violet);
+            transform: scale(1.05);
+        }
+
+        .footer {
+            font-size: 14px;
+            color: rgba(230, 230, 230, 0.7);
+            margin-top: 30px;
+            font-style: italic;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+<!-- Change this line -->
+            Dear GameBox User,<br><br>
+            Welcome to the next level of gaming! Your account has been successfully verified, unlocking a world of digital entertainment and community connection.<br><br>
+            As a verified member, you now have full access to exclusive features, game libraries, and community interactions. Dive into our vast collection of games, connect with fellow gamers, and explore endless digital adventures.<br><br>
+            Our team is dedicated to providing you with an exceptional gaming experience. Need help? Our support squad is always ready to assist you on your gaming journey.<br><br>
+            The power of play awaits. Your gaming universe starts now!
+        </p>
+        <a href="localhost:5000" class="button">Enter GameBox</a>
+        <div class="footer">
+            Game On,<br>
+            The GameBox Crew
+        </div>
+    </div>
+</body>
+</html>

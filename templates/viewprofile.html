@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+{% block title %}Profile Information | GameBox{% endblock %}
+
+{% block content %}
+<style>
+.pagination-controls {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.pagination-controls button {
+    background: linear-gradient(to bottom, #4b6b8f, #2a4764);
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    margin: 0 5px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease-in-out;
+    position: relative;
+    overflow: hidden;
+}
+
+.pagination-controls button:hover {
+    background: linear-gradient(to bottom, #5c7fb5, #355777);
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.pagination-controls button:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.pagination-controls button:disabled {
+    background: #2d3741;
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+    box-shadow: none;
+}
+
+.pagination-controls #currentPage {
+    color: #67c1f5;
+    font-size: 14px;
+    margin: 0 15px;
+    transition: opacity 0.3s ease;
+}
+
+.pagination-controls #currentPage.changing {
+    opacity: 0;
+}
+.game-card {
+    display: none;
+}
+
+.game-card.active {
+    display: block;
+}
+:root {
+        --bg-dark: #1a1a1a;
+        --bg-card: #5a4747;
+        --text-primary: #f2e3d6;
+        --text-secondary: #c8a98a;
+        --accent-red: #dc2626;
+    }
+
+    .profile-container {
+        display: grid;
+        grid-template-columns: 300px 1fr 100px;
+        gap: 20px;
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        color: var(--text-primary);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .profile-sidebar {
+        background-color: var(--bg-card);
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .profile-image {
+        width: 200px;
+        height: 200px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background-color: #333;
+        object-fit: cover;
+    }
+
+    .profile-main {
+        background-color: var(--bg-card);
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .profile-name {
+        font-size: 24px;
+        font-weight: bold;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .profile-level {
+        background-color: #333;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .showcase {
+        margin-top: 20px;
+    }
+
+    .showcase-title {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: var(--text-secondary);
+    }
+
+    .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+    .game-card {
+        background-color: #333;
+        border-radius: 8px;
+        overflow: hidden;
+        position: relative;
+        height: 150px;
+    }
+    .game-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+    .game-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .achievements {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background-color: rgba(0, 0, 0, 0.7);
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .achievement-icon {
+        width: 16px;
+        height: 16px;
+        background-color: #ffd700;
+        border-radius: 50%;
+    }
+
+    .stats {
+        display: flex;
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: var(--text-primary);
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    .badges {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    
+
+    .right-sidebar {
+        background-color: var(--bg-card);
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .status {
+        color: #10b981;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .additional-info {
+        font-size: 14px;
+        color: var(--text-secondary);
+    }
+
+    .additional-info p {
+        margin: 8px 0;
+    }
+
+    .edit-profile-btn {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 8px 16px;
+        background-color: var(--accent-red);
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: background-color 0.2s;
+    }
+
+    .edit-profile-btn:hover {
+        background-color: #b91c1c;
+    }
+
+    @media (max-width: 1024px) {
+        .profile-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .profile-sidebar {
+            text-align: center;
+        }
+        
+        .profile-image {
+            margin: 0 auto 15px;
+        }
+    }
+    .product-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+</style>
+
+<div class="profile-container">
+    <div class="profile-sidebar">
+        {% if user.image_path %}
+        <img class="profile-image" src="{{ asset_url((user.image_path if user.image_path else 'default.png')) }}" alt="Profile Picture">
+        {% else %}
+        <div class="profile-image"></div>
+        {% endif %}
+        <div class="status">Currently Online</div>
+        <div class="additional-info">
+            <p>Joined: {{ user.date_joined }}</p>
+            <p>Email: {{ user.email }}</p>
+            {% if user.bio %}
+            <p>Bio: {{ user.bio }}</p>
+            {% endif %}
+            {% if user.address %}
+            <p>Address: {{ user.address }}</p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('update_profile') }}" class="edit-profile-btn">Update Profile</a>
+        <a href="{{ url_for('change_password') }}" class="edit-profile-btn">Change Password</a>
+
+    </div>
+
+    <div class="profile-main">
+        <div class="profile-header">
+            <h1 class="profile-name">{{ user.username }}</h1>
+            <span class="profile-level">Level {{ user.level|default(1) }}</span>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value"> {{ recent_orders }}</div>
+                <div class="stat-label">Recent Orders</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ user_products|length }}</div>
+                <div class="stat-label">Added Products</div>
+            </div>
+        </div>
+
+        <div class="badges">
+            <div class="badge"></div>
+            <div class="badge"></div>
+            <div class="badge"></div>
+            <div class="badge"></div>
+        </div>
+
+<!-- Update the showcase div with pagination -->
+<div class="showcase">
+    <h2 class="showcase-title">Completion Showcase</h2>
+
+    <div class="game-grid" id="paginatedGrid">
+        {% for product in user_products %}
+        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-link">
+
+            <div class="game-card">
+                <img src="{{ asset_url(product.product_picture) }}" alt="{{ product.product_name }}">
+                <div class="achievements">
+                    <span class="achievement-icon"></span>
+                    {{ product.product_name }}
+                </div>
+            </div>
+        {% else %}
+            <p>No products added yet.</p>
+        {% endfor %}
+    </div>
+    </a>
+    <div class="pagination-controls">
+        <button id="prevPage">Previous</button>
+        <span id="currentPage">Page 1</span>
+        <button id="nextPage">Next</button>
+    </div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const itemsPerPage = 6;
+    const grid = document.getElementById('paginatedGrid');
+    const items = grid.getElementsByClassName('game-card');
+    const prevButton = document.getElementById('prevPage');
+    const nextButton = document.getElementById('nextPage');
+    const currentPageSpan = document.getElementById('currentPage');
+    
+    let currentPage = 1;
+    const totalPages = Math.ceil(items.length / itemsPerPage);
+
+    function showPage(page) {
+        const start = (page - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+
+        for (let i = 0; i < items.length; i++) {
+            items[i].classList.remove('active');
+            if (i >= start && i < end) {
+                items[i].classList.add('active');
+            }
+        }
+        currentPageSpan.textContent = `Page ${page}`;
+        
+        // Update button states
+        prevButton.disabled = page === 1;
+        nextButton.disabled = page === totalPages;
+    }
+
+    prevButton.addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            showPage(currentPage);
+        }
+    });
+
+    nextButton.addEventListener('click', () => {
+        if (currentPage < totalPages) {
+            currentPage++;
+            showPage(currentPage);
+        }
+    });
+
+    // Initialize first page
+    showPage(1);
+});
+</script>
+{% endblock %}

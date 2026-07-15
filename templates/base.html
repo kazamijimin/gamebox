@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/e24507d923.js" crossorigin="anonymous"></script>
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+    <!-- Custom CSS Files -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/addproduct.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+
+    <title>{% block title %}GameBox{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='picture/logo.png') }}">
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+        integrity="sha512-dN2A6xvK6yf8g5vPqZrjNdDG2V6xA4bGIX0P5sO+1E6Jzz4hfgQzMQp+Br1tFcOgDJf4YkJJllk7unFKP6Dk9w=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    />
+    
+
+
+<style>
+:root {
+    --primary-color: #7C3AED;
+    --secondary-color: #A78BFA;
+    --text-color: #ffffff;
+    --accent-color: #BB86FC;
+    --hover-color: #6D28D9;
+}
+body{
+    background-color: #171a21;
+}
+/* Adjust content wrapper to account for navbar spacing */
+.content-wrapper {
+    padding-top: calc(80px + 1rem);
+    min-height: 80vh;
+    background: linear-gradient(to top,#1f1b2f, #4e4476);
+}
+
+/* Modern Navbar */
+.topnav {
+    background: #1f1b2f;
+    backdrop-filter: blur(10px);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 1rem 2rem;
+    box-shadow: 0 4px 20px rgba(124, 58, 237, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0.2rem; /* Optional: adds space around navbar */
+    border: 1px solid rgba(124, 58, 237, 0.1); /* Optional: subtle border */
+}
+
+/* Logo Section */
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.logo-section img {
+    width: 40px;
+    height: 40px;
+    transition: transform 0.3s ease;
+}
+
+.logo-section img:hover {
+    transform: scale(1.05);
+}
+
+.logo-section span {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Navigation Links */
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.nav-links a {
+    color: var(--text-color);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+}
+
+.nav-links a:hover {
+    color: var(--primary-color);
+    background-color:#c196ca2a;
+}
+
+/* Profile Section */
+.profile-section {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.profile-section a {
+    color: var(--text-color);
+    transition: all 0.3s ease;
+}
+
+.profile-section i {
+    font-size: 1.25rem;
+}
+
+.profile-section a:hover {
+    color: var(--primary-color);
+    transform: scale(1.05);
+}
+
+.profile-picture {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid var(--secondary-color);
+    transition: all 0.3s ease;
+}
+
+.dropdown-item {
+    color: var(--text-color);
+    padding: 0.875rem 1rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+.dropdown-item:hover {
+    background-color: var(--background-color);
+    color: var(--primary-color);
+    transform: translateX(4px);
+}
+.dropdown-item i {
+    font-size: 1.1rem;
+    color: var(--secondary-color);
+    transition: all 0.3s ease;
+    width: 20px;
+    text-align: center;
+}
+.dropdown-item:hover i {
+    color: var(--primary-color);
+    transform: scale(1.1);
+}
+.dropdown-item-text {
+    padding: 0.875rem 1rem;
+    color: var(--text-color);
+    opacity: 0.7;
+    font-size: 0.9rem;
+    border-radius: 12px;
+    background-color: var(--background-color);
+    margin: 0.5rem 0;
+}
+/* Badge Styling */
+.badge {
+    background-color: var(--primary-color);
+    border-radius: 6px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+/* Hamburger Menu */
+.hamburger-menu {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-color);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .nav-links {
+        display: none;
+    }
+
+    .hamburger-menu {
+        display: block;
+    }
+
+    .profile-section {
+        gap: 1rem;
+    }
+
+    .topnav {
+        padding: 0.75rem 1rem;
+    }
+}
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* Non-authenticated User Dropdown Styling */
+.nav-link.dropdown-toggle {
+    color: var(--text-color) !important;
+    font-weight: 500;
+    padding: 0.75rem 1.25rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.nav-link.dropdown-toggle:hover {
+    transform: translateY(-2px);
+    text-shadow: 0 2px 10px rgba(124, 58, 237, 0.3);
+}
+    .nav-overlay {
+        position: absolute;
+        top: 0;
+        width: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 100;
+
+    }
+
+/* Navigation List */
+.nav-list {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-link {
+    color: #c7d5e0;
+    text-decoration: none;
+    font-size: 0.95rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.nav-link:hover {
+    color: #66c0f4;
+}
+
+/* Categories Dropdown */
+.categories-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: rgba(23, 26, 33, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    padding: 1rem;
+    width: max-content;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+}
+
+.nav-item:hover .categories-dropdown {
+    display: grid;
+    animation: fadeIn 0.3s ease;
+}
+
+/* Category Sections */
+.category-section {
+    min-width: 200px;
+}
+
+.category-title {
+    color: #66c0f4;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.category-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.category-item {
+    margin: 0.5rem 0;
+}
+
+.category-link {
+    color: #c7d5e0;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    display: block;
+    padding: 0.3rem 0;
+}
+
+.category-link:hover {
+    color: #66c0f4;
+    transform: translateX(5px);
+}
+
+/* Search Box */
+.search-box {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    padding: 0.5rem 2.5rem 0.5rem 1rem;
+    border-radius: 3px;
+    width: 250px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.search-box:focus {
+    background: rgba(0, 0, 0, 0.5);
+    outline: none;
+    border-color: #66c0f4;
+    width: 300px;
+}
+
+.search-box::placeholder {
+    color: #8f98a0;
+}
+
+/* Search Button */
+.steam-search-button {
+    background: none;
+    border: none;
+    color: #8f98a0;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    transition: color 0.3s ease;
+}
+
+.steam-search-button:hover {
+    color: #66c0f4;
+}
+
+/* Search Suggestions */
+.suggestion-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: rgba(23, 26, 33, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0 0 4px 4px;
+    padding: 0.5rem 0;
+    margin: 0;
+    list-style: none;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.dropdown-menu {
+    background-color: #5a4a6d; /* Set your desired background color */
+    border: none; /* Optional: remove border */
+    border-radius: 4px; /* Optional: add border radius */
+}
+
+.dropdown-item {
+    color: #ffffff; /* Set text color */
+    transition: background-color 0.3s ease;
+}
+
+.dropdown-item:hover {
+    background-color: #383737; /* Set hover background color */
+}
+/* Media Queries */
+@media (max-width: 1200px) {
+    .categories-dropdown {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .categories-dropdown {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-list {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .categories-dropdown {
+        position: static;
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .search-box:focus {
+        width: 100%;
+    }
+}
+/* Sidebar Styles */
+.gamebox-sidebar {
+    position: fixed;
+    left: -300px;
+    top: 0;
+    height: 100vh;
+    width: 300px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    transition: left 0.3s ease;
+    z-index: 1000;
+    box-shadow: 2px 0 20px rgba(124, 58, 237, 0.1);
+    padding: 1rem;
+    border-right: 1px solid rgba(124, 58, 237, 0.1);
+}
+
+.gamebox-sidebar.active {
+    left: 0;
+}
+
+.gamebox-sidebar-header {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(124, 58, 237, 0.1);
+    margin-bottom: 1rem;
+}
+
+.gamebox-sidebar-header h3 {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.gamebox-sidebar-content {
+    overflow-y: auto;
+    height: calc(100vh - 80px);
+    padding: 0.5rem;
+}
+
+.gamebox-category-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.875rem 1rem;
+    color: var(--text-color);
+    text-decoration: none;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.gamebox-category-item:hover {
+    background-color: var(--background-color);
+    color: var(--primary-color);
+    transform: translateX(5px);
+}
+
+.category-count {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Overlay */
+.gamebox-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: none;
+    z-index: 999;
+}
+
+/* Hamburger Button */
+.gamebox-hamburger-btn {
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    z-index: 1001;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+}
+
+.gamebox-hamburger-line {
+    width: 24px;
+    height: 2px;
+    background-color: var(--primary-color);
+    margin: 5px 0;
+    transition: all 0.3s ease;
+    border-radius: 2px;
+}
+
+.gamebox-hamburger-btn.active .gamebox-hamburger-line:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.gamebox-hamburger-btn.active .gamebox-hamburger-line:nth-child(2) {
+    opacity: 0;
+}
+
+.gamebox-hamburger-btn.active .gamebox-hamburger-line:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -5px);
+}
+
+/* Scrollbar Styling */
+.gamebox-sidebar-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.gamebox-sidebar-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.gamebox-sidebar-content::-webkit-scrollbar-thumb {
+    background: var(--secondary-color);
+    border-radius: 3px;
+}
+
+.gamebox-sidebar-content::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
+/* Footer Styles */
+footer {
+    background-color: #171a21;
+    color: #c7d5e0;
+    padding: 40px 0 20px;
+    margin-top: auto;
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    padding: 0 20px;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.footer-column h4 {
+    color: #ffffff;
+    font-size: 18px;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.footer-logo {
+    width: 120px;
+    height: auto;
+    margin-bottom: 10px;
+}
+
+.footer-brand {
+    font-size: 24px;
+    font-weight: 700;
+    color: #66c0f4;
+}
+
+.footer-description {
+    color: #8f98a0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-links a {
+    color: #c7d5e0;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+    color: #66c0f4;
+}
+
+.social-media {
+    display: flex;
+    gap: 15px;
+}
+
+.social-media a {
+    color: #c7d5e0;
+    font-size: 20px;
+    transition: color 0.3s ease;
+}
+
+.social-media a:hover {
+    color: #66c0f4;
+}
+
+.payment-methods {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.payment-methods img {
+    width: 60px;
+    height: auto;
+    filter: brightness(0.8);
+    transition: filter 0.3s ease;
+}
+
+.payment-methods img:hover {
+    filter: brightness(1);
+}
+
+.copyright {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #324357;
+    color: #8f98a0;
+    font-size: 12px;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .footer-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .footer-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .footer-column {
+        text-align: center;
+        align-items: center;
+    }
+    
+    .social-media {
+        justify-content: center;
+    }
+    
+    .payment-methods {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+/* Mobile Menu Styles */
+.mobile-menu {
+    position: fixed;
+    top: 80px;
+    left: -100%;
+    width: 100%;
+    height: calc(100vh - 80px);
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease-in-out;
+    z-index: 999;
+    padding: 2rem;
+    overflow-y: auto;
+}
+
+.mobile-menu.active {
+    left: 0;
+}
+
+.mobile-menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.mobile-menu-links a {
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 1.2rem;
+    font-weight: 500;
+    padding: 0.5rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.mobile-menu-links a:hover {
+    color: var(--primary-color);
+    background-color: rgba(124, 58, 237, 0.1);
+    transform: translateX(5px);
+}
+
+.mobile-divider {
+    height: 1px;
+    background: rgba(124, 58, 237, 0.1);
+    margin: 1rem 0;
+}
+
+.mobile-profile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: rgba(124, 58, 237, 0.05);
+}
+
+.mobile-profile img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.menu-dropdown {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 10;
+}
+
+.menu-dots {
+    background: rgba(0, 0, 0, 0.6);
+    border: none;
+    border-radius: 3px;
+    color: #c7d5e0;
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.menu-dots:hover {
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background: #1b2838;
+    border: 1px solid #2a475e;
+    border-radius: 3px;
+    min-width: 160px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    z-index: 100;
+}
+
+.dropdown-content.show {
+    display: block;
+    animation: fadeIn 0.2s ease-in-out;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    color: #c7d5e0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13px;
+}
+
+.dropdown-item:hover {
+    background: #3a334a;
+    color: #fff;
+}
+.cyan-text {
+    color: cyan; /* Set text color to cyan */
+}
+.dropdown-item i {
+    font-size: 14px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* Mobile First Media Queries */
+@media (max-width: 768px) {
+  /* Navigation */
+  .topnav {
+    padding: 0.5rem;
+    height: 60px;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+  }
+
+  .logo-section {
+    gap: 0.5rem;
+  }
+
+  .logo-section img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .logo-section span {
+    font-size: 1.2rem;
+  }
+
+  /* Hide Desktop Nav */
+  .nav-links {
+    display: none;
+  }
+
+  /* Mobile Menu Button */
+  .hamburger-menu {
+    display: block;
+    padding: 0.5rem;
+    margin-left: auto;
+  }
+
+  /* Mobile Sidebar */
+  .gamebox-sidebar {
+    position: fixed;
+    top: 60px;
+    left: -100%;
+    width: 100%;
+    height: calc(100vh - 60px);
+    z-index: 999;
+    transition: left 0.3s ease;
+  }
+
+  .gamebox-sidebar.active {
+    left: 0;
+  }
+
+  /* Profile Section */
+  .profile-section {
+    gap: 0.5rem;
+  }
+
+  .profile-picture {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Dropdown Menu */
+  .dropdown-menu {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    margin-top: 0;
+  }
+
+  /* Footer */
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 1rem;
+  }
+
+  .footer-column {
+    text-align: center;
+  }
+
+  .social-media {
+    justify-content: center;
+  }
+
+  .payment-methods {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* Tablet Breakpoint */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .nav-links {
+    gap: 1rem;
+  }
+}
+
+/* Desktop Breakpoint */
+@media (min-width: 1025px) {
+  .hamburger-menu {
+    display: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .footer-container {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Touch-friendly Elements */
+@media (hover: none) {
+  .nav-links a,
+  .dropdown-item,
+  .gamebox-category-item {
+    min-height: 44px;
+    padding: 12px;
+  }
+}
+.flash-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            width: 300px;
+        }
+
+        .flash-message {
+            background-color: #2a475e;
+            border-left: 4px solid;
+            border-radius: 4px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 4s forwards;
+        }
+
+        .flash-message.error {
+            border-left-color: #ff4136;
+            background-color: #3c2c2e;
+        }
+
+        .flash-message.success {
+            border-left-color: #2ecc40;
+        }
+
+        .flash-message.info {
+            border-left-color: #0074d9;
+        }
+
+        .flash-message .icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .flash-message .error-icon {
+            color: #ff4136;
+        }
+
+        .flash-message .success-icon {
+            color: #2ecc40;
+        }
+
+        .flash-message .info-icon {
+            color: #0074d9;
+        }
+
+        .flash-message .close-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #c7d5e0;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+                height: 0;
+                margin-bottom: 0;
+                padding: 0;
+            }
+        }
+        /* Add these styles */
+.steam-search-form {
+    position: relative;
+    margin: 0 15px;
+}
+
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.steam-search-input {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    color: #fff;
+    font-size: 14px;
+    padding: 8px 40px 8px 12px;
+    width: 200px;
+    transition: all 0.3s ease;
+}
+
+.steam-search-input:focus {
+    background: rgba(0, 0, 0, 0.5);
+    border-color: #66c0f4;
+    outline: none;
+    width: 240px;
+}
+
+.steam-search-input::placeholder {
+    color: #8f98a0;
+}
+
+.steam-search-button {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    color: #8f98a0;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.2s ease;
+}
+
+.steam-search-button:hover {
+    color: #66c0f4;
+}
+
+@media (max-width: 768px) {
+    .steam-search-form {
+        margin: 10px 0;
+    }
+    
+    .steam-search-input,
+    .steam-search-input:focus {
+        width: 100%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+    <div class="content-wrapper">
+<!-- Change the button and icons class names -->
+<button class="gamebox-hamburger-btn" id="hamburgerBtn">
+    <div class="gamebox-hamburger-line"></div>
+    <div class="gamebox-hamburger-line"></div>
+    <div class="gamebox-hamburger-line"></div>
+</button>
+
+<div class="gamebox-overlay" id="overlay"></div>
+
+<!-- Just need the sidebar - removing hamburger button and overlay -->
+<div class="gamebox-sidebar" id="sidebar">
+    <div class="gamebox-sidebar-header">
+        <h3>Categories</h3>
+    </div>
+    <div class="gamebox-sidebar-content">
+        <a href="/category/Adventure" class="gamebox-category-item">
+            Adventure <span class="category-count">{{ category_counts.get('Adventure', 0) }}</span>
+        </a>
+        <a href="/category/RPG" class="gamebox-category-item">
+            RPG <span class="category-count">{{ category_counts.get('RPG', 0) }}</span>
+        </a>
+        <a href="/category/Puzzle" class="gamebox-category-item">
+            Puzzle <span class="category-count">{{ category_counts.get('Puzzle', 0) }}</span>
+        </a>
+        <a href="/category/Sports" class="gamebox-category-item">
+            Sports <span class="category-count">{{ category_counts.get('Sports', 0) }}</span>
+        </a>
+        <a href="/category/Life-simulation" class="gamebox-category-item">
+            Life Simulation <span class="category-count">{{ category_counts.get('Life-simulation', 0) }}</span>
+        </a>
+        <a href="/category/Platformers" class="gamebox-category-item">
+            Platformers <span class="category-count">{{ category_counts.get('Platformers', 0) }}</span>
+        </a>
+        <a href="/category/Casual" class="gamebox-category-item">
+            Casual <span class="category-count">{{ category_counts.get('Casual', 0) }}</span>
+        </a>
+        <a href="/category/Action" class="gamebox-category-item">
+            Action <span class="category-count">{{ category_counts.get('Action', 0) }}</span>
+        </a>
+        <a href="/category/Fighting" class="gamebox-category-item">
+            Fighting <span class="category-count">{{ category_counts.get('Fighting', 0) }}</span>
+        </a>
+        <a href="/category/Roleplaying" class="gamebox-category-item">
+            Roleplaying <span class="category-count">{{ category_counts.get('Roleplaying', 0) }}</span>
+        </a>
+        <a href="/category/Adventure-games" class="gamebox-category-item">
+            Adventure games <span class="category-count">{{ category_counts.get('Adventure-games', 0) }}</span>
+        </a>
+        <a href="/category/Stealth-game" class="gamebox-category-item">
+            Stealth game <span class="category-count">{{ category_counts.get('Stealth-game', 0) }}</span>
+        </a>
+        <a href="/category/Strategy" class="gamebox-category-item">
+            Strategy <span class="category-count">{{ category_counts.get('Strategy', 0) }}</span>
+        </a>
+        <a href="/category/Shooter" class="gamebox-category-item">
+            Shooter <span class="category-count">{{ category_counts.get('Shooter', 0) }}</span>
+        </a>
+        <a href="/category/Visual%20Novel" class="gamebox-category-item">
+            Visual Novel <span class="category-count">{{ category_counts.get('Visual Novel', 0) }}</span>
+        </a>
+    </div>
+</div>
+
+        <div class="topnav">
+            <!-- Logo and Name -->
+            <div class="logo-section">
+ 
+                <a href="/"> <img src="{{ url_for('static', filename='picture/logo.png') }}" alt="Logo"></a>
+              <span style="color: 927fbf;">GameBox</span>
+            </div>
+<!-- Add this in the topnav div, before the nav-links -->
+        <button class="hamburger-menu" type="button" aria-label="Toggle navigation" aria-expanded="false">
+            <i class="fas fa-bars"></i>
+        </button>
+            <!-- Navigation Links -->
+            <div class="nav-links">
+                <a href="/" id="home">STORE</a>
+                <a href="/library">LIBRARY</a>
+                <a href="#community">COMMUNITY</a>
+                <a href="/about_us">ABOUT US</a>
+
+                {% if user.is_authenticated %}
+                <a href="/profile">{{ user.first_name }}</a>
+                {% else %}
+                <a href="#support">Support</a>
+                {% endif %}
+<!-- Replace the existing form with this -->
+                <form action="{{ url_for('search_sellers') }}" method="GET" class="steam-search-form">
+                    <div class="search-container">
+                        <input type="text" 
+                            name="query" 
+                            class="steam-search-input"
+                            placeholder="Search for sellers..." 
+                            required>
+                        <button type="submit" class="steam-search-button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Profile Section with Dropdown -->
+            <div class="profile-section">
+                {% if user.is_admin %}
+                <a href="/dashboard"><i class="fa-solid fa-user-tie"></i></a>
+                <a href="/wishlist"><i class="fas fa-heart"></i><span class="badge bg-danger">{{ wishlist_count }}</span></a>
+                <a href="/cart"><i class="fas fa-cart-shopping"></i><span class="badge bg-danger">{{ cart_count }}</span></a>
+                {% elif user.is_seller %}
+                <a href="/seller_dashboard"><i class="fa-brands fa-sellcast"></i></a>
+                <a href="/wishlist"><i class="fas fa-heart"></i><span class="badge bg-danger">{{ wishlist_count }}</span></a>
+                <a href="/cart"><i class="fas fa-cart-shopping"></i><span class="badge bg-danger">{{ cart_count }}</span></a>
+                
+                {% endif %}
+  
+                
+                
+                {% if user.is_authenticated %}
+                <img class="profile-picture" src="{{ asset_url((user.image_path if user.image_path else 'default.png')) }}" alt="Profile Picture">                <a class="nav-link dropdown-toggle text-black" href="#" role="button" id="profileDropdown" style="color: #FFC107;"data-bs-toggle="dropdown" aria-expanded="false">
+                    {{ user.first_name }}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                    <li><a class="dropdown-item" href="/profile"><i class="fas fa-user me-2"></i> View Profile</a></li>
+                    <li><span class="dropdown-item-text cyan-text"><i class="fas fa-id-badge me-2"></i> Account details: {{ user.username }}</span></li>
+                    <li><a class="dropdown-item" href="/order_history"><i class="fas fa-box me-2"></i> Orders</a></li>
+                    <li><a class="dropdown-item" href="/sell"><i class="fas fa-store me-2"></i> Sell on GameBox</a></li>                    <li><a class="dropdown-item" href="/privacy-settings"><i class="bi bi-gear"></i> Privacy Settings</a></li>
+                    <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i> Sign out</a></li>
+
+                </ul>
+                {% else %}
+                <img src="{{ url_for('static', filename='picture/default.png') }}" alt="Default Profile Picture" class="profile-picture">
+                <a class="nav-link dropdown-toggle text-white" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    Create an Account
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                    <li><a class="dropdown-item" href="{{ url_for('auth_page') }}">Login <i class="fas fa-sign-in-alt"></i></a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth_page') }}">Sign up <i class="fas fa-user-plus"></i></a></li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Flash Messages for Notifications -->
+        <div class="flash-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            <i class="bi {{ 'bi-exclamation-triangle-fill' if category == 'error' else 'bi-check-circle-fill' if category == 'success' else 'bi-info-circle-fill' if category == 'info' else 'bi-exclamation-circle-fill' }}"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="container-fluid" style="padding: 0; margin: 0;">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <!-- Column 1: Logo and About -->
+            <div class="footer-column">
+                <img src="{{ url_for('static', filename='picture/logo.png') }}" alt="GameBox Logo" class="footer-logo">
+                <span class="footer-brand">GameBox</span>
+                <p class="footer-description">
+                    Your one-stop destination for gaming excellence.
+                </p>
+            </div>
+    
+            <!-- Column 2: Quick Links -->
+            <div class="footer-column">
+                <h4>Quick Links</h4>
+                <div class="footer-links">
+                    <a href="/about">About Us</a>
+                    <a href="/terms">Terms of Service</a>
+                    <a href="/privacy">Privacy Policy</a>
+                    <a href="/contact">Contact Us</a>
+                    <a href="/support">Support</a>
+                </div>
+            </div>
+    
+            <!-- Column 3: Social Media -->
+            <div class="footer-column">
+                <h4>Connect With Us</h4>
+                <div class="social-media">
+                    <a href="https://www.facebook.com/kouhyoumizumi" target="_blank" aria-label="Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://www.twitter.com/gamebox" target="_blank" aria-label="Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="https://www.instagram.com/gamebox" target="_blank" aria-label="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="https://www.discord.gg/gamebox" target="_blank" aria-label="Discord">
+                        <i class="fab fa-discord"></i>
+                    </a>
+                </div>
+            </div>
+    
+            <!-- Column 4: Payment Methods -->
+            <div class="footer-column">
+                <h4>Payment Methods</h4>
+                <div class="payment-methods">
+                    <img src="{{ url_for('static', filename='picture/visa.png') }}" alt="Visa">
+                    <img src="{{ url_for('static', filename='picture/mastercard.png') }}" alt="Mastercard">
+                    <img src="{{ url_for('static', filename='picture/paypal.png') }}" alt="PayPal">
+                    <img src="{{ url_for('static', filename='picture/gcash.png') }}" alt="GpTyme">
+                </div>
+            </div>
+        </div>
+    
+        <!-- Copyright Section -->
+        <div class="copyright">
+            <p>&copy; {{ current_year or 2026 }} GameBox. All rights reserved.</p>
+        </div>
+    </footer>
+    
+ 
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/index.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/vendor.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>        
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.min.js"></script>
+    <script>
+        var socket = io('/notifications');
+    
+        socket.on('promotional_email_sent', function(data) {
+            alert('Promotional email sent to: ' + data.email);
+        });
+    </script>    
+    <script>
+        // Auto-dismiss alerts after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    alert.style.animation = 'fadeOut 0.3s ease-out forwards';
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 300);
+                }, 5000);
+            });
+        });
+    </script>
+<script>
+// Add this to your existing script section
+document.addEventListener('DOMContentLoaded', function() {
+    const hamburger = document.querySelector('.hamburger-menu');
+    const navLinks = document.querySelector('.nav-links');
+
+    if (!hamburger || !navLinks) return;
+
+    hamburger.addEventListener('click', function() {
+        const isOpen = navLinks.classList.toggle('active');
+        this.setAttribute('aria-expanded', String(isOpen));
+        const icon = this.querySelector('i');
+        icon.classList.toggle('fa-bars');
+        icon.classList.toggle('fa-times');
+    });
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', function(e) {
+        if (navLinks.classList.contains('active') &&
+            !navLinks.contains(e.target) &&
+            !hamburger.contains(e.target)) {
+            navLinks.classList.remove('active');
+            hamburger.setAttribute('aria-expanded', 'false');
+            hamburger.querySelector('i').classList.add('fa-bars');
+            hamburger.querySelector('i').classList.remove('fa-times');
+        }
+    });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+
+    function toggleSidebar() {
+        hamburgerBtn.classList.toggle('active');
+        sidebar.classList.toggle('active');
+        overlay.style.display = sidebar.classList.contains('active') ? 'block' : 'none';
+    }
+
+    hamburgerBtn.addEventListener('click', toggleSidebar);
+    overlay.addEventListener('click', toggleSidebar);
+
+    // Close sidebar when pressing ESC key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+            toggleSidebar();
+        }
+    });
+
+    // Close sidebar when window is resized to larger screen
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 992 && sidebar.classList.contains('active')) {
+            toggleSidebar();
+        }
+    });
+});
+</script>
+
+</body>
+</html>

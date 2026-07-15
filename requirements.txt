@@ -1,0 +1,11 @@
+Flask
+Flask-Dance
+Flask-Login
+Flask-Mail
+Flask-SocketIO
+Pillow
+fpdf
+pandas
+psycopg[binary]
+python-dotenv
+requests

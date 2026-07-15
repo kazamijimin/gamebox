@@ -1,0 +1,647 @@
+{% extends "base.html" %}
+{% block title %} Seller Dashboard | GameBox {% endblock %}
+{% block content %}
+<style>
+.steam-dashboard {
+    flex: 1;
+    background: #1b2838;
+    color: #c7d5e0;
+    padding: 2rem;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.quick-stats {
+    display: flex;
+    gap: 1rem;
+}
+
+.stat-card {
+    background: #2a475e;
+    padding: 1rem;
+    min-width: 150px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.9rem;
+    color: #66c0f4;
+}
+
+.stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-top: 0.5rem;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.grid-item {
+    background: #2a475e;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.grid-item h2 {
+    color: #66c0f4;
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #386581;
+    cursor: pointer;
+}
+
+th {
+    background: #1b2838;
+    color: #66c0f4;
+    font-weight: 500;
+}
+
+tr:hover {
+    background: #386581;
+    transition: background 0.2s ease;
+}
+
+canvas {
+    background: #2a475e;
+    padding: 1rem;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+.pagination button {
+    background: #2a475e;
+    color: #c7d5e0;
+    border: none;
+    padding: 0.5rem 1rem;
+    margin: 0 0.25rem;
+    cursor: pointer;
+}
+
+.pagination button:hover {
+    background: #66c0f4;
+    color: #1b2838;
+}
+
+.chart-toggle {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+.chart-toggle button {
+    background: #2a475e;
+    color: #c7d5e0;
+    border: none;
+    padding: 0.5rem 1rem;
+    margin: 0 0.25rem;
+    cursor: pointer;
+}
+
+.chart-toggle button:hover {
+    background: #66c0f4;
+    color: #1b2838;
+}
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #1b2838;
+    padding: 2rem 0;
+    border-right: 1px solid #386581;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0 1rem;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: #c7d5e0;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-radius: 3px;
+    font-size: 0.9rem;
+}
+
+.nav-item:hover {
+    background: #386581;
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.nav-item.active {
+    background: #66c0f4;
+    color: #1b2838;
+}
+
+.nav-item i {
+    margin-right: 0.75rem;
+    width: 20px;
+    text-align: center;
+}
+
+.nav-item span {
+    opacity: 0.9;
+}
+
+.fade-in {
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards;
+}
+
+    /* Add these styles to your existing CSS */
+    .dashboard-containers {
+        display: flex;
+        min-height: 100vh;
+    }
+    
+    .sidebar {
+        width: 250px;
+        background: #1b2838;
+        padding: 2rem 0;
+        border-right: 1px solid #386581;
+    }
+    
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0 1rem;
+    }
+    
+    .nav-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        color: #c7d5e0;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border-radius: 3px;
+        font-size: 0.9rem;
+    }
+    
+    .nav-item:hover {
+        background: #386581;
+        color: #fff;
+        transform: translateX(5px);
+    }
+    
+    .nav-item.active {
+        background: #66c0f4;
+        color: #1b2838;
+    }
+    
+    .nav-item i {
+        margin-right: 0.75rem;
+        width: 20px;
+        text-align: center;
+    }
+    
+    .nav-item span {
+        opacity: 0.9;
+    }
+    
+    .fade-in {
+        opacity: 0;
+        animation: fadeIn 0.5s ease forwards;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    /* Adjust your existing steam-dashboard class */
+    .steam-dashboard {
+        flex: 1;
+        background: #1b2838;
+        color: #c7d5e0;
+        padding: 2rem;
+    }
+ /* Add/Update these CSS rules */
+
+/* Base responsive layout */
+@media screen and (max-width: 768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 1rem 0;
+        border-right: none;
+        border-bottom: 1px solid #386581;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .quick-stats {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .stat-card {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    /* Table responsiveness */
+    .table-container {
+        margin: 0 -1rem;
+        padding: 0 1rem;
+    }
+
+    table {
+        font-size: 14px;
+    }
+
+    th, td {
+        padding: 0.5rem;
+    }
+
+    /* Charts responsiveness */
+    .sales-chart {
+        height: auto;
+        min-height: 300px;
+    }
+
+    canvas {
+        max-width: 100%;
+        height: auto !important;
+    }
+
+    /* Button adjustments */
+    .chart-toggle {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .chart-toggle button {
+        flex: 1;
+        min-width: 120px;
+    }
+}
+
+/* Small screen optimizations */
+@media screen and (max-width: 480px) {
+    .dashboard-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .stat-value {
+        font-size: 1.2rem;
+    }
+
+    .grid-item h2 {
+        font-size: 1.1rem;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    .pagination button {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.8rem;
+    }
+
+    #searchInput {
+        font-size: 14px;
+        padding: 0.4rem;
+    }
+}
+
+/* Navigation responsive */
+@media screen and (max-width: 768px) {
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.5rem;
+    }
+
+    .nav-item {
+        flex: 0 1 auto;
+        min-width: 120px;
+        padding: 0.5rem;
+        font-size: 0.8rem;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .nav-item i {
+        margin-right: 0.3rem;
+    }
+
+    .nav-item:hover {
+        transform: none;
+    }
+}
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="/add_product" class="nav-item fade-in" style="animation-delay: 0.1s">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Product</span>
+                </a>
+                <a href="/your_products" class="nav-item fade-in" style="animation-delay: 0.2s">
+                    <i class="fas fa-box"></i>
+                    <span>Your Products</span>
+                </a>
+                <a href="/vendor_dashboard" class="nav-item fade-in active" style="animation-delay: 0.3s">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Vendor Dashboard</span>
+                </a>
+                <a href="/vendor_dashproducts" class="nav-item fade-in" style="animation-delay: 0.4s">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Recent Orders</span>
+                </a>
+                <a href="/create_flash_sale" class="nav-item fade-in" style="animation-delay: 0.5s">
+                    <i class="fas fa-bolt"></i>
+                    <span>Create Flash Sale</span>
+                </a>
+                <a href="/seller/reviews" class="nav-item fade-in" style="animation-delay: 0.6s">
+                    <i class="fas fa-star"></i>
+                    <span>Seller Reviews</span>
+                </a>
+                <a href="/vendor_earnings" class="nav-item fade-in" style="animation-delay: 0.7s">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Seller Earnings</span>
+                </a>
+                <a href="/bulk_upload" class="nav-item fade-in" style="animation-delay: 0.8s">
+                    <i class="fas fa-file-upload"></i>
+                    <span>CSV Uploads</span>
+                </a>
+            </nav>
+        </aside>
+    
+        <!-- Wrap your existing steam-dashboard div here -->
+    <!-- Add FontAwesome for icons -->
+
+<div class="steam-dashboard">
+    <div class="dashboard-header">
+        <h1>Seller Dashboard</h1>
+        <div class="quick-stats">
+            <div class="stat-card">
+                <span class="stat-label">Total Revenue</span>
+                <span class="stat-value">${{ total_revenue }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Products Listed</span>
+                <span class="stat-value">{{ products|length }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="grid-item products-table">
+            <h2>Your Products</h2>
+            <input type="text" id="searchInput" placeholder="Search for products..." style="width: 100%; padding: 0.5rem; margin-bottom: 1rem;">
+            <div class="table-container">
+                <table id="productsTable">
+                    <thead>
+                        <tr>
+                            <th data-column="product_name" data-order="desc">Product Name</th>
+                            <th data-column="current_price" data-order="desc">Current Price</th>
+                            <th data-column="in_stock" data-order="desc">In Stock</th>
+                            <th data-column="date_added" data-order="desc">Date Added</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>{{ product.product_name }}</td>
+                            <td>${{ product.current_price }}</td>
+                            <td>{{ product.in_stock }}</td>
+                            <td>{{ product.date_added }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                <button id="prevPage">Previous</button>
+                <button id="nextPage">Next</button>
+            </div>
+        </div>
+
+        <div class="grid-item sales-chart">
+            <h2>Sales Overview</h2>
+            <canvas id="salesChart"></canvas>
+            <div class="chart-toggle">
+                <button id="barChartBtn">Bar Chart</button>
+                <button id="lineChartBtn">Line Chart</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var ctx = document.getElementById('salesChart').getContext('2d');
+    var chartType = 'bar';
+    var salesChart = new Chart(ctx, {
+        type: chartType,
+        data: {
+            labels: JSON.parse('{{ labels | tojson | safe }}'),
+            datasets: [{
+                label: 'Total Sales',
+                data: JSON.parse('{{ data | tojson | safe }}'),
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Product Name'
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Total Sales'
+                    }
+                }
+            }
+        }
+    });
+
+    // Real-time search functionality
+    document.getElementById('searchInput').addEventListener('input', function() {
+        var searchTerm = this.value.toLowerCase();
+        var tableRows = document.querySelectorAll('#productsTable tbody tr');
+        var filteredLabels = [];
+        var filteredData = [];
+
+        tableRows.forEach(function(row) {
+            var productName = row.children[0].textContent.toLowerCase();
+            var productPrice = parseFloat(row.children[1].textContent.replace('$', ''));
+            if (productName.includes(searchTerm)) {
+                row.style.display = '';
+                filteredLabels.push(row.children[0].textContent);
+                filteredData.push(productPrice);
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Update chart with filtered data
+        salesChart.data.labels = filteredLabels;
+        salesChart.data.datasets[0].data = filteredData;
+        salesChart.update();
+    });
+
+    // Sort table columns
+    document.querySelectorAll('#productsTable th').forEach(function(header) {
+        header.addEventListener('click', function() {
+            var column = header.getAttribute('data-column');
+            var order = header.getAttribute('data-order');
+            var tableRows = Array.from(document.querySelectorAll('#productsTable tbody tr'));
+
+            tableRows.sort(function(a, b) {
+                var aText = a.querySelector(`td:nth-child(${header.cellIndex + 1})`).textContent.trim();
+                var bText = b.querySelector(`td:nth-child(${header.cellIndex + 1})`).textContent.trim();
+
+                if (order === 'desc') {
+                    return aText > bText ? -1 : 1;
+                } else {
+                    return aText < bText ? -1 : 1;
+                }
+            });
+
+            header.setAttribute('data-order', order === 'desc' ? 'asc' : 'desc');
+
+            var tbody = document.querySelector('#productsTable tbody');
+            tbody.innerHTML = '';
+            tableRows.forEach(function(row) {
+                tbody.appendChild(row);
+            });
+        });
+    });
+
+    // Pagination
+    var currentPage = 1;
+    var rowsPerPage = 5;
+
+    function displayTablePage(page) {
+        var tableRows = document.querySelectorAll('#productsTable tbody tr');
+        var totalRows = tableRows.length;
+        var totalPages = Math.ceil(totalRows / rowsPerPage);
+
+        tableRows.forEach(function(row, index) {
+            row.style.display = (index >= (page - 1) * rowsPerPage && index < page * rowsPerPage) ? '' : 'none';
+        });
+
+        document.getElementById('prevPage').disabled = page === 1;
+        document.getElementById('nextPage').disabled = page === totalPages;
+    }
+
+    document.getElementById('prevPage').addEventListener('click', function() {
+        if (currentPage > 1) {
+            currentPage--;
+            displayTablePage(currentPage);
+        }
+    });
+
+    document.getElementById('nextPage').addEventListener('click', function() {
+        var tableRows = document.querySelectorAll('#productsTable tbody tr');
+        var totalRows = tableRows.length;
+        var totalPages = Math.ceil(totalRows / rowsPerPage);
+
+        if (currentPage < totalPages) {
+            currentPage++;
+            displayTablePage(currentPage);
+        }
+    });
+
+    displayTablePage(currentPage);
+
+    // Chart toggle
+    document.getElementById('barChartBtn').addEventListener('click', function() {
+        if (chartType !== 'bar') {
+            chartType = 'bar';
+            salesChart.destroy();
+            salesChart = new Chart(ctx, {
+                type: chartType,
+                data: salesChart.data,
+                options: salesChart.options
+            });
+        }
+    });
+
+    document.getElementById('lineChartBtn').addEventListener('click', function() {
+        if (chartType !== 'line') {
+            chartType = 'line';
+            salesChart.destroy();
+            salesChart = new Chart(ctx, {
+                type: chartType,
+                data: salesChart.data,
+                options: salesChart.options
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

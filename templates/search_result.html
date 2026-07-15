@@ -1,0 +1,512 @@
+{% extends "base.html" %}
+{% block title %} Search Result | GameBox {% endblock %}
+{% block content %}
+<style>
+:root {
+  /* General Colors */
+  --background-dark: #1e1b29; /* Dark purple/gray background */
+        --accent-pink: #ff0080; /* Bright neon pink */
+        --accent-cyan: #00d6d6; /* Neon cyan */
+        --text-light: #ffffff; /* Bright white text */
+        --text-muted: #b0a9c5; /* Muted text */
+        --button-hover: #3a334a; /* Button hover background */
+        --input-background: #2a2438; /* Input fields background */
+        --input-border: #6c567b; /* Input fields border */
+        --card-border: #5a4a6d; /* Card border color */
+        --highlight-color: #00e1e1; /* Cyan highlight color */
+        --price-green: #a4d007; /* Price color remains the same */
+        --button-blue: linear-gradient(to bottom, #a9a8a7, #686866); /* Lighter blue gradient */
+        --button-hover: linear-gradient(to bottom, #706f6f, #40403f); /* Inverted lighter blue gradient for hover effect */
+        --border-color: #6a5151; /* Steam-hover for borders */
+}
+
+.steam-store-container {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    background: var(--input-background);
+    min-height: 100vh;
+}
+
+.steam-sidebar {
+    width: 280px;
+    background: var(--background-dark);
+    padding: 15px;
+    border-radius: 3px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+}
+
+.steam-search-box {
+    width: 100%;
+    padding: 8px 12px;
+    background: #4207414D;
+    border: 1px solid #000;
+    border-radius: 3px;
+    color: #fff;
+    margin-bottom: 20px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--card-border);
+}
+
+.steam-search-box:focus {
+    outline: none;
+    border-color: var(--steam-highlight);
+}
+
+.filter-group {
+    margin-bottom: 20px;
+    border-top: 1px solid #316282;
+    padding-top: 15px;
+}
+
+.filter-group h4 {
+    color: var(--text-light);
+    font-size: 14px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+.wishlist-btn {
+            position: relative;
+            padding: 10px 20px;
+            background: transparent;
+            border: 2px solid #ff4b6e;
+            color: #ff4b6e;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 160px;
+            justify-content: center;
+        }
+        
+        .wishlist-btn:hover {
+            background: #ff4b6e;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 75, 110, 0.3);
+        }
+        
+        .wishlist-btn i {
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .wishlist-btn:hover i {
+            transform: scale(1.2);
+        }
+        
+        .wishlist-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+.price-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    
+}
+
+.price-inputs input {
+    width: 100%;
+    padding: 5px;
+    background: #4207414D;
+    border: 1px solid #000;
+    color: #fff;
+    border-radius: 2px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--card-border);
+}
+
+.steam-select {
+    width: 100%;
+    padding: 8px;
+    background: #4207414D;
+    border: 1px solid #000;
+    color: #fff;
+    border-radius: 2px;
+}
+
+.steam-button {
+    width: 100%;
+    padding: 8px;
+    background: var(--button-blue);
+    border: none;
+    color: #fff;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.steam-button:hover {
+    background: var(--button-hover);
+}
+
+.product-container {
+    flex: 1;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.product-card {
+    background: var(--background-dark);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.2s;
+    text-decoration: none;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--card-border);
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+}
+
+.product-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.product-info {
+    padding: 15px;
+}
+
+.product-title {
+    color: var(--highlight-color);
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.price-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.current-price {
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.previous-price {
+    color: #738895;
+    text-decoration: line-through;
+    font-size: 12px;
+}
+
+.flash-sale-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--steam-green);
+    color: #a4d007;
+    padding: 5px 10px;
+    border-radius: 2px;
+    font-size: 12px;
+}
+
+.stars {
+    color: yellow;
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+.meta-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.sold-count {
+    color: #8f98a0;
+    font-size: 12px;
+}
+
+.stock-status {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 2px;
+}
+
+.in-stock {
+    background: var(--steam-green);
+    color: #a4d007;
+}
+
+.out-of-stock {
+    background: #563131;
+    color: #e65b5b;
+}
+
+@media (max-width: 768px) {
+    .steam-store-container {
+        flex-direction: column;
+    }
+    
+    .steam-sidebar {
+        width: 100%;
+    }
+}
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 20px;
+}
+
+.pagination-button {
+    padding: 8px 16px;
+    background: var(--button-blue);
+    border: none;
+    color: #fff;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.pagination-button:hover {
+    background: var(--button-hover);
+    transform: translateY(-2px);
+}
+
+.pagination-button:disabled {
+    background: #2a2a2a;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.page-info {
+    color: var(--steam-text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.product-card {
+    display: none; /* Hide all cards by default */
+}
+
+.product-card.active {
+    display: block; /* Show only active cards */
+}
+</style>
+
+<div class="steam-store-container">
+    <aside class="steam-sidebar">
+        <form action="{{ url_for('search') }}" method="GET">
+            <input type="text" name="query" class="steam-search-box" 
+                   placeholder="Search games..." 
+                   value="{{ request.args.get('query', '') }}">
+
+            <div class="filter-group">
+                <h4>Price Range</h4>
+                <div class="price-inputs">
+                    <input type="number" name="min_price" placeholder="Min" 
+                           value="{{ request.args.get('min_price', min_price) }}" 
+                           min="{{ min_price }}" max="{{ max_price }}">
+                    <input type="number" name="max_price" placeholder="Max" 
+                           value="{{ request.args.get('max_price', max_price) }}" 
+                           min="{{ min_price }}" max="{{ max_price }}">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h4>Sort By</h4>
+                <select name="sort_by" class="steam-select">
+                    <option value="product_name" {% if request.args.get('sort_by') == 'product_name' %}selected{% endif %}>Name</option>
+                    <option value="current_price" {% if request.args.get('sort_by') == 'current_price' %}selected{% endif %}>Price</option>
+                    <option value="popularity" {% if request.args.get('sort_by') == 'popularity' %}selected{% endif %}>Popularity</option>
+                    <option value="ratings" {% if request.args.get('sort_by') == 'ratings' %}selected{% endif %}>Rating</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <h4>Order</h4>
+                <select name="order" class="steam-select">
+                    <option value="asc" {% if request.args.get('order') == 'asc' %}selected{% endif %}>A-Z</option>
+                    <option value="desc" {% if request.args.get('order') == 'desc' %}selected{% endif %}>Z-A</option>
+                </select>
+            </div>
+
+            <button type="submit" class="steam-button">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </form>
+    </aside>
+
+    <main class="product-container">
+        {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-card">
+                
+                <img class="product-image" 
+                     src="{{ asset_url(product.product_picture) }}" 
+                     alt="{{ product.product_name }}">
+                
+                <div class="product-info">
+                    <h3 class="product-title">{{ product.product_name }}</h3>
+                    
+                    <div class="price-container">
+                        <span class="current-price">${{ product.current_price }}</span>
+                        {% if product.previous_price %}
+                        <span class="previous-price">${{ product.previous_price }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="stars">
+                        {% for i in range(1, 6) %}
+                            {% if i <= product.avg_rating|round(0, 'floor') %}
+                                ★
+                            {% elif i == (product.avg_rating|round(0, 'floor') + 1) and product.avg_rating % 1 >= 0.5 %}
+                                ✩
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                        <span class="review-count" style="color: white;">({{ product.review_count }})</span>
+
+                    </div>
+
+                    <form action="{{ url_for('wishlist', product_id=product.id) }}" 
+                          method="POST" style="display: inline;">
+                        <button type="submit" class="wishlist-btn" 
+                                id="wishlistBtn-{{ product.id }}">
+                            <i class="fas fa-heart"></i>
+                            <span>Add to Wishlist</span>
+                        </button>
+                    </form>
+
+                    <div class="meta-info">
+                        <span class="sold-count">{{ product.total_ordered }} sold</span>
+                        <span class="stock-status {% if product.in_stock %}in-stock{% else %}out-of-stock{% endif %}">
+                            {% if product.in_stock %}In Stock{% else %}Out of Stock{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            {% endfor %}
+        </div>
+        <div class="pagination-controls">
+            <button class="pagination-button" id="prevPage" disabled>Previous</button>
+            <div class="page-info">
+                Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+            </div>
+            <button class="pagination-button" id="nextPage">Next</button>
+        </div>
+        {% else %}
+        <div class="no-results">
+            <p>No games found matching your search criteria.</p>
+        </div>
+        {% endif %}
+    </main>
+</div>
+<script>
+    const pagination = {
+        itemsPerPage: 6,
+        currentPage: 1,
+        totalItems: 0,
+        totalPages: 1,
+        
+        init() {
+            // Get all product cards
+            this.items = document.querySelectorAll('.product-card');
+            this.totalItems = this.items.length;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            
+            // Update total pages display
+            document.getElementById('totalPages').textContent = this.totalPages;
+            
+            // Add event listeners
+            document.getElementById('prevPage').addEventListener('click', () => this.previousPage());
+            document.getElementById('nextPage').addEventListener('click', () => this.nextPage());
+            
+            // Initial display
+            this.updateDisplay();
+        },
+        
+        updateDisplay() {
+            // Hide all items
+            this.items.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Calculate start and end index
+            const start = (this.currentPage - 1) * this.itemsPerPage;
+            const end = Math.min(start + this.itemsPerPage, this.totalItems);
+            
+            // Show items for current page
+            for (let i = start; i < end; i++) {
+                this.items[i].classList.add('active');
+            }
+            
+            // Update page info
+            document.getElementById('currentPage').textContent = this.currentPage;
+            
+            // Update button states
+            document.getElementById('prevPage').disabled = this.currentPage === 1;
+            document.getElementById('nextPage').disabled = this.currentPage === this.totalPages;
+            
+            // Smooth scroll to top of product grid
+            document.getElementById('productGrid').scrollIntoView({ behavior: 'smooth' });
+        },
+        
+        previousPage() {
+            if (this.currentPage > 1) {
+                this.currentPage--;
+                this.updateDisplay();
+            }
+        },
+        
+        nextPage() {
+            if (this.currentPage < this.totalPages) {
+                this.currentPage++;
+                this.updateDisplay();
+            }
+        }
+    };
+    
+    // Initialize pagination when DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+        pagination.init();
+    });
+    
+    // Add animation for page transitions
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, {
+        threshold: 0.1
+    });
+    
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'all 0.3s ease-out';
+        observer.observe(card);
+    });
+    </script>
+
+{% endblock %}

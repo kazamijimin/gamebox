@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <nav class="sidebar-nav">
+            <a href="/add_product" class="nav-item fade-in" style="animation-delay: 0.1s">
+                <i class="fas fa-plus"></i>
+                <span>Add Product</span>
+            </a>
+            <a href="/your_products" class="nav-item fade-in" style="animation-delay: 0.2s">
+                <i class="fas fa-box"></i>
+                <span>Your Products</span>
+            </a>
+            <a href="/seller_dashboard" class="nav-item fade-in" style="animation-delay: 0.3s">
+                <i class="fas fa-chart-line"></i>
+                <span>Seller Dashboard</span>
+            </a>
+            <a href="/vendor_dashproducts" class="nav-item fade-in" style="animation-delay: 0.4s">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Recent Orders</span>
+            </a>
+            <a href="/create_flash_sale" class="nav-item fade-in" style="animation-delay: 0.5s">
+                <i class="fas fa-bolt"></i>
+                <span>Create Flash Sale</span>
+            </a>
+            <a href="/seller/reviews" class="nav-item fade-in active" style="animation-delay: 0.6s">
+                <i class="fas fa-star"></i>
+                <span>Seller Reviews</span>
+            </a>
+            <a href="/vendor_earnings" class="nav-item fade-in" style="animation-delay: 0.7s">
+                <i class="fas fa-dollar-sign"></i>
+                <span>Seller Earnings</span>
+            </a>
+            <a href="/bulk_upload" class="nav-item fade-in" style="animation-delay: 0.8s">
+                <i class="fas fa-file-upload"></i>
+                <span>CSV Uploads</span>
+            </a>
+        </nav>
+    </aside>
+<div class="steam-dashboard">
+    <div class="reviews-container">
+        <div class="stats-overview">
+            <h2>Your Product Ratings & Reviews</h2>
+            <div class="rating-summary">
+                <div class="avg-rating">
+                    {{ "%.1f"|format(stats.avg_rating|float or 0) }}
+                    <span class="max">/5</span>
+                </div>
+                <div class="total-reviews">
+                    {{ stats.total_reviews or 0 }} total reviews
+                </div>
+            </div>
+        </div>
+</div>
+
+    <div class="reviews-list" id="reviews-list">
+        {% for review in reviews %}
+        <div class="review-card" data-page="{{loop.index0 // 5 + 1}}">
+            <div class="review-header">
+                <div class="reviewer-info">
+                    <img src="{{ asset_url(review.buyer_image) }}" 
+                         alt="Buyer profile" class="buyer-img">
+                    <div class="review-meta">
+                        <div class="buyer-name">{{ review.buyer_name }}</div>
+                        <div class="review-date">
+                            {{ review.created_at.strftime('%B %d, %Y') }}
+                        </div>
+                    </div>
+                </div>
+                <div class="rating">
+                    {% for i in range(review.rating) %}
+                    <i class="fas fa-star"></i>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="product-info">
+                <img src="{{ asset_url(review.product_picture) }}" 
+                     alt="Product" class="product-img">
+                <div class="product-details">
+                    <a href="{{ url_for('product_detail', product_id=review.product_id) }}" 
+                       class="product-name">{{ review.product_name }}</a>
+                </div>
+            </div>
+
+            <div class="review-content">
+                {{ review.review_text }}
+            </div>
+
+            {% if review.image_paths %}
+            <div class="review-image">
+                <img src="{{ asset_url(review.image_paths) }}" 
+                     alt="Review image" class="review-img">
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="pagination">
+        <button id="prev-page" class="page-btn">&laquo; Previous</button>
+        <div id="page-numbers" class="page-numbers"></div>
+        <button id="next-page" class="page-btn">Next &raquo;</button>
+    </div>
+</div>
+
+<style>
+:root {
+    --steam-bg-dark: #1e1b29;
+    --steam-bg-light: #2a2438;
+    --steam-text-bright: #ffffff;
+    --steam-input-bg: #32353c;
+    --steam-button: #00d6d6;
+    --steam-button-hover: #ff0080;
+    --steam-border: #3d3d3d;
+    --steam-shadow: rgba(0, 0, 0, 0.3);
+}
+
+.reviews-container {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    background: var(--steam-bg-dark);
+    border-radius: 3px;
+}
+
+.stats-overview {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: var(--steam-bg-light);
+    border-radius: 3px;
+}
+
+.avg-rating {
+    font-size: 48px;
+    color: var(--steam-button);
+}
+
+.review-card {
+    background: var(--steam-bg-light);
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 3px;
+    display: none; /* Hidden by default, shown via JS */
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.reviewer-info {
+    display: flex;
+    align-items: center;
+}
+
+.buyer-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.product-info {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 3px;
+    margin: 10px 0;
+}
+
+.product-img {
+    width: 50px;
+    height: 50px;
+    margin-right: 10px;
+    border-radius: 3px;
+}
+
+.rating {
+    color: var(--steam-button);
+}
+
+.review-content {
+    color: var(--steam-text);
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+.review-img {
+    max-width: 200px;
+    border-radius: 3px;
+    margin-top: 10px;
+}
+
+.product-name {
+    color: var(--steam-button);
+    text-decoration: none;
+}
+
+.product-name:hover {
+    color: var(--steam-button-hover);
+}
+
+/* Pagination Styles */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+    gap: 10px;
+}
+
+.page-btn {
+    background: var(--steam-bg-light);
+    color: var(--steam-text);
+    border: 1px solid var(--steam-border);
+    padding: 8px 16px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.page-btn:hover:not(:disabled) {
+    background: var(--steam-button);
+    color: var(--steam-text-bright);
+}
+
+.page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-numbers {
+    display: flex;
+    gap: 5px;
+}
+
+.page-number {
+    background: var(--steam-bg-light);
+    color: var(--steam-text);
+    border: 1px solid var(--steam-border);
+    padding: 8px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.page-number.active {
+    background: var(--steam-button);
+    color: var(--steam-text-bright);
+}
+/* Add these styles at the beginning of your CSS */
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: var(--steam-bg-dark);
+    padding: 2rem 0;
+    border-right: 1px solid #829baa;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0 1rem;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: #c7d5e0;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-radius: 3px;
+    font-size: 0.9rem;
+}
+
+.nav-item:hover {
+    background: linear-gradient(to bottom, #a9a8a7, #686866);
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.nav-item.active {
+    background: linear-gradient(to bottom, #a9a8a7, #686866);
+    color: var(--steam-text-bright);
+}
+
+.nav-item i {
+    margin-right: 0.75rem;
+    width: 20px;
+    text-align: center;
+}
+
+.nav-item span {
+    opacity: 0.9;
+}
+
+.fade-in {
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Update your existing steam-dashboard class */
+.steam-dashboard {
+    flex: 1;
+    background: linear-gradient(to top,#1f1b2f, #4e4476);
+    color: #c7d5e0;
+    padding: 2rem;
+}
+
+/* Mobile responsive styles */
+@media screen and (max-width: 768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 1rem 0;
+        border-right: none;
+        border-bottom: 1px solid #386581;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.5rem;
+    }
+
+    .nav-item {
+        flex: 0 1 auto;
+        min-width: 140px;
+        padding: 0.5rem;
+        font-size: 0.8rem;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .nav-item:hover {
+        transform: none;
+    }
+
+    .nav-item i {
+        margin-right: 0.3rem;
+    }
+
+    .steam-dashboard {
+        padding: 1rem;
+    }
+
+    .upload-container {
+        margin: 1rem auto;
+        padding: 1rem;
+    }
+
+    .steam-card {
+        padding: 1rem;
+    }
+
+    .steam-title {
+        font-size: 20px;
+    }
+
+    .steam-btn {
+        width: 100%;
+        text-align: center;
+        margin: 0.5rem 0;
+    }
+
+    .drag-zone {
+        padding: 1rem;
+    }
+
+    .drag-zone-icon {
+        font-size: 32px;
+    }
+}
+
+/* Additional adjustments for very small screens */
+@media screen and (max-width: 480px) {
+    .nav-item {
+        min-width: 120px;
+        font-size: 0.75rem;
+    }
+
+    .instructions li {
+        font-size: 0.9rem;
+    }
+}
+/* Rest of your existing styles... */
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const itemsPerPage = 5;
+    const reviewCards = document.querySelectorAll('.review-card');
+    const totalPages = Math.ceil(reviewCards.length / itemsPerPage);
+    let currentPage = 1;
+
+    const prevBtn = document.getElementById('prev-page');
+    const nextBtn = document.getElementById('next-page');
+    const pageNumbers = document.getElementById('page-numbers');
+
+    function showPage(page) {
+        reviewCards.forEach(card => {
+            card.style.display = 'none';
+            if (parseInt(card.dataset.page) === page) {
+                card.style.display = 'block';
+            }
+        });
+
+        // Update pagination buttons state
+        prevBtn.disabled = page === 1;
+        nextBtn.disabled = page === totalPages;
+        currentPage = page;
+
+        // Update page numbers
+        updatePageNumbers(page);
+    }
+
+    function updatePageNumbers(currentPage) {
+        pageNumbers.innerHTML = '';
+        
+        for (let i = 1; i <= totalPages; i++) {
+            const pageNumber = document.createElement('button');
+            pageNumber.classList.add('page-number');
+            if (i === currentPage) {
+                pageNumber.classList.add('active');
+            }
+            pageNumber.textContent = i;
+            pageNumber.addEventListener('click', () => showPage(i));
+            pageNumbers.appendChild(pageNumber);
+        }
+    }
+
+    // Event listeners
+    prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+            showPage(currentPage - 1);
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentPage < totalPages) {
+            showPage(currentPage + 1);
+        }
+    });
+
+    // Initialize first page
+    showPage(1);
+});
+</script>
+{% endblock %}

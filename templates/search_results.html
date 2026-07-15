@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="steam-container">
+    <h2 class="steam-header">Search Results for "{{ query }}"</h2>
+
+    {% if sellers %}
+        <div class="seller-grid">
+            {% for seller in sellers %}
+                <div class="seller-card">
+                    <div class="seller-avatar">
+                        <img src="{{ asset_url(seller.image_path) }}" 
+                             alt="{{ seller.username }}">
+                        <div class="online-status"></div>
+                    </div>
+                    <div class="seller-info">
+                        <h3 class="seller-name">{{ seller.username }}</h3>
+                        <p class="seller-realname">{{ seller.first_name }}</p>
+                        <div class="seller-stats">
+                            <span class="stats-item">
+                                <i class="fas fa-star"></i> Games: {{ seller.product_count }}
+                            </span>
+                            <span class="stats-item">
+                                <i class="fas fa-users"></i> Followers
+                            </span>
+                        </div>
+                        <a href="{{ url_for('user_profile', user_id=seller.id) }}" 
+                           class="view-profile-btn">View Profile</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-results">
+            <i class="fas fa-search"></i>
+            <p>No sellers found matching your search criteria.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.steam-container {
+    background: #1b2838;
+    color: #c6d4df;
+    padding: 20px;
+    min-height: 100vh;
+}
+
+.steam-header {
+    font-family: "Motiva Sans", sans-serif;
+    color: #ffffff;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.seller-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.seller-card {
+    background: linear-gradient(to bottom, #2a475e, #1b2838);
+    border-radius: 4px;
+    padding: 15px;
+    display: flex;
+    gap: 15px;
+    transition: transform 0.2s;
+}
+
+.seller-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.seller-avatar {
+    position: relative;
+    width: 92px;
+    height: 92px;
+}
+
+.seller-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.online-status {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #57cbde;
+    border: 2px solid #1b2838;
+}
+
+.seller-info {
+    flex: 1;
+}
+
+.seller-name {
+    color: #ffffff;
+    font-size: 18px;
+    margin: 0 0 5px 0;
+}
+
+.seller-realname {
+    color: #66c0f4;
+    font-size: 14px;
+    margin: 0 0 10px 0;
+}
+
+.seller-stats {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.stats-item {
+    color: #7a8b98;
+    font-size: 12px;
+}
+
+.stats-item i {
+    margin-right: 5px;
+    color: #66c0f4;
+}
+
+.view-profile-btn {
+    display: inline-block;
+    background: #66c0f4;
+    color: #fff;
+    padding: 5px 15px;
+    border-radius: 2px;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+.view-profile-btn:hover {
+    background: #57cbde;
+}
+
+.no-results {
+    text-align: center;
+    padding: 40px;
+    color: #7a8b98;
+}
+
+.no-results i {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+</style>
+{% endblock %}

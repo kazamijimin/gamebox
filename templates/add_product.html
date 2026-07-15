@@ -1,0 +1,690 @@
+{% extends "base.html" %}
+{% block title %} Add product | GameBox{% endblock %}
+{% block content %}
+<style>
+    :root {
+        /* General Colors */
+        --background-dark: #1e1b29; /* Dark purple/gray background */
+        --accent-pink: #ff0080; /* Bright neon pink */
+        --accent-cyan: #00d6d6; /* Neon cyan */
+        --text-light: #ffffff; /* Bright white text */
+        --text-muted: #b0a9c5; /* Muted text */
+        --button-hover: #3a334a; /* Button hover background */
+        --input-background: #2a2438; /* Input fields background */
+        --input-border: #6c567b; /* Input fields border */
+        --card-border: #5a4a6d; /* Card border color */
+        --highlight-color: #00e1e1; /* Cyan highlight color */
+        --file-upload-hover: rgba(102, 192, 244, 0.1); /* Hover state for file upload */
+
+        /* Buttons */
+        --button-primary-bg: #a9a8a7; /* Dark button background */
+        --button-primary-border: #686866; /* Button border */
+        --button-primary-text: #ffffff; /* Button text */
+
+        /* Additional Colors */
+        --success-color: #28a745; /* Success state */
+        --error-color: #cc0000; /* Error or delete button */
+        --file-text-color: #f2e3d6; /* File upload text color */
+    }
+
+    .body-form {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: var(--background-dark);
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        border-radius: 3px;
+        border: 1px solid var(--card-border);
+    }
+
+    .porm h1 {
+        text-align: center;
+        color: var(--accent-cyan);
+        margin-bottom: 2rem;
+        font-size: 2rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .form-section {
+        background: rgba(0, 0, 0, 0.2);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border-radius: 3px;
+        border: 1px solid var(--card-border);
+    }
+
+    .section-header {
+        color: var(--accent-cyan);
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .remove-section {
+        background: transparent;
+        border: none;
+        color: var(--error-color);
+        cursor: pointer;
+        font-size: 1.2rem;
+        padding: 5px 10px;
+        border-radius: 3px;
+        transition: all 0.3s;
+    }
+
+    .remove-section:hover {
+        background: rgba(255, 0, 128, 0.2);
+    }
+
+    .product-entry {
+        margin-bottom: 1.5rem;
+    }
+
+    .product-entry label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--button-primary-text);
+    }
+
+    .product-entry input[type="text"],
+    .product-entry input[type="number"],
+    .product-entry textarea,
+    .product-entry select,
+    .product-entry input[type="date"] {
+        width: 100%;
+        padding: 12px;
+        background: rgb(66, 7, 65,0.3);
+        border: 1px solid var(--card-border);
+        border-radius: 3px;
+        color: var(--text-light);
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+
+    .product-entry input:focus,
+    .product-entry textarea:focus,
+    .product-entry select:focus {
+        border-color: var(--accent-cyan);
+        outline: none;
+        box-shadow: 0 0 5px var(--file-upload-hover);
+    }
+
+    .product-entry textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    /* File upload styling */
+    .file-upload-container {
+        border: 2px dashed var(--card-border);
+        padding: 20px;
+        text-align: center;
+        border-radius: 3px;
+        margin-bottom: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .file-upload-container:hover {
+        border-color: var(--accent-cyan);
+        background: var(--file-upload-hover);
+    }
+
+    .file-upload-container.dragover {
+        border-color: var(--success-color);
+        background: var(--file-upload-hover);
+    }
+
+    .file-preview {
+        margin-top: 1rem;
+        display: none;
+        position: relative;
+    }
+
+    .file-preview img {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 3px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .preview-container {
+        position: relative;
+        display: inline-block;
+    }
+
+    .remove-image {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        background: var(--error-color);
+        color: var(--text-light);
+        border: none;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .file-name {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-light);
+    }
+
+    /* Flash sale styling */
+    .flash-sale {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        padding: 15px;
+        background: var(--input-background);
+        border-radius: 3px;
+        border: 1px solid var(--card-border);
+    }
+
+    .flash-sale input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* Category select styling */
+    #category {
+        min-height: 120px;
+        background: rgba(0, 0, 0, 0.3);
+    }
+
+    #category option {
+        padding: 8px;
+        background: var(--input-background);
+    }
+
+    .input-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .price-container {
+        position: relative;
+    }
+
+    .price-container::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-light);
+    }
+
+    .price-container input {
+        padding-left: 25px;
+    }
+
+    /* Steam-like buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .steam-button {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s;
+    }
+
+    .steam-button.primary {
+        background: linear-gradient(to bottom, #a9a8a7, #686866);
+        color: var(--text-light);
+        flex: 2;
+    }
+
+    .steam-button.secondary {
+        background: linear-gradient(to bottom, #a9a8a7, #686866);
+        color: var(--text-light);
+        flex: 1;
+    }
+
+    .steam-button:hover {
+        background: var(--accent-pink);
+        transform: translateY(-1px);
+    }
+
+    .add-another-section {
+        margin-top: 1rem;
+        text-align: center;
+    }
+
+    .add-button {
+        background: transparent;
+        border: 1px solid var(--accent-cyan);
+        color: var(--accent-cyan);
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        border-radius: 3px;
+        transition: all 0.3s;
+    }
+
+    .add-button:hover {
+        background: var(--file-upload-hover);
+    }
+
+    #dropZone.file-upload-container {
+        color: var(--file-text-color);
+        font: 16px system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: rgba(0, 0, 0, 0.2);
+        margin: 0px 0px 24px;
+        padding: 20px;
+    }
+
+</style>
+
+<div class="body-form">
+    <form method="POST" action="{{ url_for('add_product') }}" enctype="multipart/form-data" class="porm">
+        <h1>Add New Game</h1>
+        
+        <div id="product-sections">
+            <div class="form-section" id="section-1">
+                <div class="section-header">
+                    <span>Game Details</span>
+                    <button type="button" class="remove-section" onclick="removeSection(this)">×</button>
+                </div>
+
+                <div class="product-entry">
+                    <label>Game Title</label>
+                    <input type="text" name="product_name" placeholder="Enter game title" required>
+                </div>
+
+                <div class="input-row">
+                    <div class="product-entry">
+                        <label>Current Price</label>
+                        <div class="price-container">
+                            <input type="number" name="current_price" placeholder="0.00" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="product-entry">
+                        <label>Previous Price</label>
+                        <div class="price-container">
+                            <input type="number" name="previous_price" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-entry">
+                    <label>Stock Units</label>
+                    <input type="number" name="in_stock" placeholder="Number of keys available" required>
+                </div>
+
+                <div class="product-entry">
+                    <label>Game Description</label>
+                    <textarea name="description" placeholder="Enter game description, features, and requirements..." required></textarea>
+                </div>
+
+                <div class="product-entry">
+                    <label>Game Media</label>
+                    <div class="file-upload-container" id="dropZone">
+                        <input type="file" name="product_picture" id="fileInput" accept="image/*" required style="display: none;">
+                        <div class="upload-text">
+                            <p>Drop game screenshots or artwork here</p>
+                            <p style="font-size: 0.9rem; color: #f2e3d6;">Supported: JPG, PNG, GIF (Max 10MB)</p>
+                        </div>
+                        <div class="file-preview" id="filePreview">
+                            <div class="preview-container">
+                                <img id="previewImage" src="" alt="Preview">
+                                <button type="button" class="remove-image" onclick="removeImage()">×</button>
+                            </div>
+                            <div class="file-name" id="fileName"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-entry">
+                    <label>Release Date</label>
+                    <input type="date" name="date_added" required>
+                </div>
+
+
+
+                <div class="product-entry">
+                    <label>Game Categories</label>
+                    <select name="category_id" id="category" multiple required>
+                        <option value="">Select Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="action-buttons">
+            <button type="button" class="steam-button secondary" onclick="window.history.back()">Cancel</button>
+            <button type="submit" class="steam-button primary">Publish Game</button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setupFileUpload();
+});
+
+function setupFileUpload() {
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const filePreview = document.getElementById('filePreview');
+    const previewImage = document.getElementById('previewImage');
+    const fileName = document.getElementById('fileName');
+
+    dropZone.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.add('dragover');
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.remove('dragover');
+        }, false);
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        handleFiles(files);
+    });
+
+    fileInput.addEventListener('change', function() {
+        handleFiles(this.files);
+    });
+}
+
+function handleFiles(files) {
+    if (files.length > 0) {
+        const file = files[0];
+        
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const previewImage = document.getElementById('previewImage');
+                const fileName = document.getElementById('fileName');
+                const filePreview = document.getElementById('filePreview');
+                const uploadText = document.querySelector('.upload-text');
+                
+                previewImage.src = e.target.result;
+                fileName.textContent = file.name;
+                filePreview.style.display = 'block';
+                uploadText.style.display = 'none';
+            }
+            
+            reader.readAsDataURL(file);
+        }
+    }
+}
+
+function removeImage() {
+    const fileInput = document.getElementById('fileInput');
+    const previewImage = document.getElementById('previewImage');
+    const fileName = document.getElementById('fileName');
+    const filePreview = document.getElementById('filePreview');
+    const uploadText = document.querySelector('.upload-text');
+
+    
+    fileInput.value = '';
+    previewImage.src = '';
+    fileName.textContent = '';
+    filePreview.style.display = 'none';
+    uploadText.style.display = 'block';
+}
+
+function removeSection(button) {
+    const section = button.closest('.form-section');
+    const sections = document.querySelectorAll('.form-section');
+    
+    if (sections.length > 1) {
+        section.remove();
+    } else {
+        alert('You must have at least one game section.');
+    }
+}
+function addNewSection() {
+        const sections = document.getElementById('product-sections');
+        const newSection = document.querySelector('.form-section').cloneNode(true);
+        const sectionCount = sections.children.length + 1;
+        
+        // Update IDs and names to make them unique
+        newSection.id = `section-${sectionCount}`;
+        
+        // Clear all input values
+        newSection.querySelectorAll('input, textarea, select').forEach(input => {
+            if (input.type === 'file') {
+                input.id = `fileInput-${sectionCount}`;
+            } else if (input.type === 'checkbox') {
+                input.checked = false;
+            } else {
+                input.value = '';
+            }
+        });
+    
+        // Reset file preview
+        const filePreview = newSection.querySelector('.file-preview');
+        const uploadText = newSection.querySelector('.upload-text');
+        filePreview.style.display = 'none';
+        uploadText.style.display = 'block';
+    
+        // Update dropzone
+        const dropZone = newSection.querySelector('.file-upload-container');
+        dropZone.id = `dropZone-${sectionCount}`;
+    
+        // Set up new file upload functionality
+        setupNewFileUpload(newSection, sectionCount);
+    
+        // Add animation class
+        newSection.classList.add('section-fade-in');
+    
+        // Append the new section
+        sections.appendChild(newSection);
+    
+        // Smooth scroll to new section
+        newSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    function setupNewFileUpload(section, sectionCount) {
+        const dropZone = section.querySelector('.file-upload-container');
+        const fileInput = section.querySelector('input[type="file"]');
+        const filePreview = section.querySelector('.file-preview');
+        const previewImage = section.querySelector('#previewImage');
+        const fileName = section.querySelector('.file-name');
+    
+        // Update IDs to be unique
+        previewImage.id = `previewImage-${sectionCount}`;
+        fileName.id = `fileName-${sectionCount}`;
+    
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+    
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+    
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('dragover');
+            }, false);
+        });
+    
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('dragover');
+            }, false);
+        });
+    
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleNewFiles(files, sectionCount);
+        });
+    
+        fileInput.addEventListener('change', function() {
+            handleNewFiles(this.files, sectionCount);
+        });
+    }
+    
+    function handleNewFiles(files, sectionCount) {
+        if (files.length > 0) {
+            const file = files[0];
+            
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const previewImage = document.getElementById(`previewImage-${sectionCount}`);
+                    const fileName = document.getElementById(`fileName-${sectionCount}`);
+                    const filePreview = previewImage.closest('.file-preview');
+                    const uploadText = previewImage.closest('.file-upload-container').querySelector('.upload-text');
+                    
+                    previewImage.src = e.target.result;
+                    fileName.textContent = file.name;
+                    filePreview.style.display = 'block';
+                    uploadText.style.display = 'none';
+                }
+                
+                reader.readAsDataURL(file);
+            }
+        }
+    }
+    
+    // Add form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        let isValid = true;
+        const sections = document.querySelectorAll('.form-section');
+        
+        sections.forEach((section, index) => {
+            const requiredInputs = section.querySelectorAll('[required]');
+            
+            requiredInputs.forEach(input => {
+                if (!input.value) {
+                    isValid = false;
+                    input.classList.add('error');
+                    
+                    // Create error message if it doesn't exist
+                    if (!input.nextElementSibling?.classList.contains('error-message')) {
+                        const errorMessage = document.createElement('div');
+                        errorMessage.classList.add('error-message');
+                        errorMessage.textContent = `Please fill out this field`;
+                        input.parentNode.insertBefore(errorMessage, input.nextSibling);
+                    }
+                } else {
+                    input.classList.remove('error');
+                    const errorMessage = input.nextElementSibling?.classList.contains('error-message') 
+                        ? input.nextElementSibling 
+                        : null;
+                    if (errorMessage) errorMessage.remove();
+                }
+            });
+        });
+    
+        if (isValid) {
+            // Show loading state
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.textContent;
+            submitButton.disabled = true;
+            submitButton.textContent = 'Publishing...';
+    
+            // Submit the form
+            this.submit();
+        }
+    });
+    
+    // Add these additional styles
+    const additionalStyles = document.createElement('style');
+    additionalStyles.textContent = `
+        .section-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+    
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    
+        .error {
+            border-color: #cc0000 !important;
+        }
+    
+        .error-message {
+            color: #cc0000;
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            animation: shake 0.5s ease-in-out;
+        }
+    
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    
+        .product-entry input:focus,
+        .product-entry textarea:focus,
+        .product-entry select:focus {
+            border-color: var(--steam-blue);
+            box-shadow: 0 0 5px rgba(102, 192, 244, 0.3);
+        }
+    
+        /* Hover effects for buttons */
+        .steam-button:active {
+            transform: translateY(1px);
+        }
+    
+        /* Loading state for submit button */
+        .steam-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+    `;
+    
+    document.head.appendChild(additionalStyles);
+    </script>
+    {% endblock %}
